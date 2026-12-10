@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+<title>BY TUK Parceiros & Manager</title>
+<meta name="description" content="Área de gestão BY TUK: manager e parceiros.">
+<meta name="theme-color" content="#EEF1F4">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BT Gestão">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro","Inter Display","Inter",system-ui,"Helvetica Neue",sans-serif;
+  --ftext:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro","Inter",system-ui,"Helvetica Neue",sans-serif;
+  --code:"SF Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#F6F7F4; --surface:#FFFFFF; --ink:#0B0C0E; --text:#16181C; --muted:#6B717A; --dim:#9AA0A8;
+  --line:rgba(11,12,14,.07); --line2:rgba(11,12,14,.12);
+  --neon:#D5FF00; --neon-hi:#D5FF00; --neon-rgb:213,255,0; --green:#3F6E00; --green-2:#5C9A00; --green-bg:#F1FADB;
+  --red:#D93A3A; --red-bg:#FDEEEE; --amber:#B7791F; --amber-bg:#FDF5E6;
+  --lift:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(11,12,14,.05),0 14px 32px -20px rgba(11,12,14,.25);
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);overflow-x:hidden}
+body{color:var(--text);font-family:var(--ftext);font-size:15px;letter-spacing:-.011em;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(700px 420px at var(--gx,50%) 0%, rgba(var(--neon-rgb),.22), transparent 70%),radial-gradient(900px 600px at 100% 100%, rgba(11,12,14,.04), transparent 70%),var(--bg)}
+.bg::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(11,12,14,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(11,12,14,.035) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask:radial-gradient(ellipse at 50% 0%,#000 15%,transparent 65%);mask:radial-gradient(ellipse at 50% 0%,#000 15%,transparent 65%)}
+
+/* splash */
+.splash{position:fixed;inset:0;z-index:400;background:#fff;display:grid;place-items:center;transition:opacity .6s,visibility .6s}
+.splash.done{opacity:0;visibility:hidden}
+.sp-logo{width:96px;height:96px;border-radius:28px;background:var(--ink);color:var(--neon);display:grid;place-items:center;font:700 32px var(--display);letter-spacing:-.05em;
+  box-shadow:0 24px 50px -18px rgba(11,12,14,.5);opacity:0;transform:scale(.85);animation:spIn .8s cubic-bezier(.2,.9,.25,1.2) .1s forwards}
+.sp-name{margin-top:18px;font:600 14px var(--display);letter-spacing:.38em;padding-left:.38em;text-align:center;opacity:0;animation:fade .6s ease .5s forwards}
+.sp-tag{margin-top:6px;font:600 10px var(--ftext);letter-spacing:.3em;color:var(--muted);text-align:center;opacity:0;animation:fade .6s ease .7s forwards}
+@keyframes spIn{to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* base */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--lift);position:relative}
+.label{display:block;font:600 11px var(--ftext);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.h1{font:700 30px/1.1 var(--display);letter-spacing:-.03em;color:var(--ink)}
+.h2{font:600 20px/1.25 var(--display);letter-spacing:-.022em;color:var(--ink)}
+.h3{font:600 16px/1.3 var(--display);letter-spacing:-.016em;color:var(--ink)}
+.small{font-size:14px}.xs{font-size:12.5px}.muted{color:var(--muted)}.green{color:var(--green)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mono{font-family:var(--code);white-space:nowrap}
+.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:14px;font:600 15px var(--ftext);letter-spacing:-.01em;transition:transform .18s var(--ease),box-shadow .2s,background .2s,opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:0 10px 22px -12px rgba(11,12,14,.6)}
+.btn-neon{background:linear-gradient(180deg,#DDFF3A,#C9F000);color:#0B0C0E;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 20px -10px rgba(120,160,0,.6)}
+.btn-line{background:#fff;border:1px solid var(--line2);box-shadow:0 1px 2px rgba(11,12,14,.04)}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(217,58,58,.25)}
+.btn-ghost{color:var(--muted)}
+.btn-sm{height:36px;padding:0 13px;font-size:13px;border-radius:11px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.busy::after{content:'';width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:600 11px var(--ftext);letter-spacing:.02em;border:1px solid var(--line2);color:#3a3f46;background:#fff;white-space:nowrap}
+.pill.ok{color:var(--green);border-color:rgba(63,110,0,.25);background:var(--green-bg)}
+.pill.no{color:var(--red);border-color:rgba(217,58,58,.25);background:var(--red-bg)}
+.pill.wait{color:var(--amber);border-color:rgba(183,121,31,.25);background:var(--amber-bg)}
+.pill.ink{background:var(--ink);color:var(--neon);border-color:var(--ink)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}.dot.on{background:#7CC400;box-shadow:0 0 0 3px rgba(124,196,0,.18)}
+.field{width:100%;height:50px;border-radius:14px;border:1px solid var(--line2);background:#fff;padding:0 15px;outline:none;font-size:16px;transition:border-color .2s,box-shadow .2s}
+.field:focus{border-color:#7CC400;box-shadow:0 0 0 4px rgba(var(--neon-rgb),.35)}
+.field::placeholder{color:#A5ABB3}
+.fl{display:block}.fl .label{margin-bottom:6px}
+.err{color:var(--red);font-size:13px;line-height:1.4;display:none}.err.show{display:block}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;background:var(--green-bg);color:var(--green)}
+.ico svg,.i svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* auth */
+.auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--ink);color:var(--neon);display:grid;place-items:center;font:700 15px var(--display);letter-spacing:-.04em;box-shadow:0 8px 18px -8px rgba(11,12,14,.5)}
+.brand b{display:block;font:700 15px var(--display);letter-spacing:.2em;color:var(--ink)}
+.brand small{display:block;font:600 9.5px var(--ftext);letter-spacing:.24em;color:var(--muted);margin-top:3px}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;margin:22px 0 18px;isolation:isolate;
+  background:rgba(236,238,233,.55);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 2px rgba(11,12,14,.06)}
+.seg button{position:relative;z-index:2;height:42px;border-radius:12px;font:600 14px var(--ftext);color:var(--muted);transition:color .35s ease;display:flex;align-items:center;justify-content:center;gap:8px;background:none}
+.seg button.on{color:var(--ink)}
+.seg-glass{position:absolute;z-index:1;top:4px;bottom:4px;left:4px;box-sizing:border-box;width:calc(50% - 4px);border-radius:12px;overflow:hidden;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.48));
+  -webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);
+  border:1.5px solid rgba(255,255,255,1);box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 14px 1px rgba(255,255,255,.75),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(11,12,14,.05),0 8px 18px -8px rgba(11,12,14,.28);
+  transition:transform .7s cubic-bezier(.3,1.35,.45,1)}
+.seg.p .seg-glass{transform:translateX(100%)}
+.seg-glass::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:55%;transform:skewX(-20deg);opacity:0;
+  background:linear-gradient(90deg,rgba(213,255,0,0),rgba(255,255,255,.95) 28%,rgba(213,255,0,1) 48%,rgba(190,255,0,.95) 60%,rgba(213,255,0,0));filter:blur(1.5px) saturate(1.6);box-shadow:0 0 22px 6px rgba(213,255,0,.6)}
+.seg-glass.flash{animation:segStretch .7s cubic-bezier(.3,1.2,.45,1)}
+.seg-glass.flash::after{animation:segShine .85s ease-out}
+@keyframes segShine{0%{left:-60%;opacity:0}15%{opacity:1}100%{left:120%;opacity:0}}
+@keyframes segStretch{0%{scale:1 1}35%{scale:1.07 .94}70%{scale:.98 1.02}100%{scale:1 1}}
+@media (prefers-reduced-motion:reduce){.seg-glass{transition:transform .01s}.seg-glass.flash,.seg-glass.flash::after{animation:none}}
+.seg svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tip{display:flex;gap:10px;padding:12px 14px;border-radius:16px;background:var(--green-bg);border:1px solid rgba(63,110,0,.18);color:#2F5200;font-size:13px;line-height:1.45}
+.foot{margin-top:24px;text-align:center;font:600 10px var(--ftext);letter-spacing:.14em;color:var(--dim)}
+.auth-forgot{justify-self:end;margin:-4px 2px 0;padding:4px 0;font:600 13px var(--ftext);color:#3F6E00;background:none}
+.auth-forgot:hover{text-decoration:underline}.auth-forgot:disabled{color:var(--dim);text-decoration:none}
+.err.ok{color:#2F5200}
+.pwm{height:6px;border-radius:4px;background:#EEF1EC;overflow:hidden;margin-top:8px}.pwm i{display:block;height:100%;width:0;border-radius:4px;transition:width .3s,background .3s}
+.auth-sec{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;font:500 12.5px var(--ftext);letter-spacing:-.005em;color:var(--muted)}
+.auth-sec svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.auth-foot{margin-top:34px;padding-top:18px;border-top:1px solid rgba(11,12,14,.08);display:flex;flex-direction:column;align-items:center;gap:8px}
+.auth-foot nav{display:flex;align-items:center;gap:12px}
+.auth-foot a{font:500 12.5px var(--ftext);color:var(--muted);text-decoration:none;padding:6px 2px}
+.auth-foot a:hover{color:var(--ink)}
+.auth-foot nav i{width:3px;height:3px;border-radius:50%;background:var(--dim)}
+.auth-foot p{font:400 11.5px var(--ftext);color:var(--muted);letter-spacing:0}
+
+/* shell */
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line)}
+.top .logo{width:36px;height:36px;border-radius:11px;font-size:12px}
+.role-pill{height:30px;padding:0 12px;border-radius:999px;background:var(--ink);color:var(--neon);font:600 11.5px var(--ftext);display:inline-flex;align-items:center;gap:6px}
+.icon-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line2);background:#fff;display:grid;place-items:center}
+.icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero{padding:22px 18px 0;max-width:720px;margin:0 auto}
+.eyebrow{display:flex;align-items:center;gap:10px;font:600 11.5px var(--ftext);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.eyebrow .bar{flex:1;max-width:40px;height:1px;background:var(--line2)}
+.eyebrow .count{color:var(--green)}
+.title{font:700 clamp(30px,8.4vw,46px)/1.06 var(--display);letter-spacing:-.032em;margin:12px 0 6px;color:var(--ink);transition:opacity .2s,transform .2s}
+.title.out{opacity:0;transform:translateY(6px)}
+.subtitle{color:var(--muted);font-size:15px;transition:opacity .2s}.subtitle.out{opacity:0}
+
+/* tab bar + bolha de vidro (versão clara) */
+.bar-slot{display:flex;justify-content:center;margin:18px 0 4px;padding:0 12px}
+.tabbar{position:relative;width:min(640px,100%);height:82px;border-radius:26px;padding:0 6px;display:grid;align-items:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(180deg,#fff,#F3F4F1);border:1px solid var(--line);box-shadow:0 1px 0 #fff inset,0 20px 40px -24px rgba(11,12,14,.35)}
+.tab{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#5E646C;outline:none;min-width:0;transition:color .25s}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tab span{font:600 10.5px var(--ftext);white-space:nowrap}
+.tab.active{color:var(--ink)}
+.tab.near{color:var(--ink)}
+.tab .tb{position:absolute;top:12px;right:calc(50% - 20px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font:700 9.5px var(--ftext);display:grid;place-items:center}
+.light{--h:64px;position:absolute;top:50%;height:var(--h);margin-top:calc(var(--h) / -2);border-radius:999px;z-index:1;pointer-events:none;will-change:left,width;overflow:hidden;
+  border:1px solid rgba(255,255,255,.95);
+  background:radial-gradient(130% 95% at 50% 128%, rgba(var(--neon-rgb),.55), rgba(var(--neon-rgb),0) 55%),
+             radial-gradient(closest-side, rgba(var(--neon-rgb),.28) 0%, rgba(var(--neon-rgb),.14) 70%, rgba(255,255,255,.4) 100%);
+  -webkit-backdrop-filter:blur(.6px) saturate(160%);backdrop-filter:blur(.6px) saturate(160%);
+  box-shadow:inset 0 1.5px 0 #fff, inset 0 -1px 0 rgba(255,255,255,.7), inset 0 10px 14px -10px #fff, inset 0 -12px 16px -12px rgba(120,160,0,.35),
+    inset 3px 0 5px -3px rgba(255,90,140,.25), inset -3px 0 5px -3px rgba(60,160,255,.28),
+    0 0 0 .5px rgba(11,12,14,.12), 0 10px 20px -8px rgba(80,110,0,.45), 0 2px 5px rgba(11,12,14,.08)}
+.light::before{content:'';position:absolute;top:6%;left:14%;width:72%;height:42%;border-radius:999px 999px 46% 46%/100% 100% 36% 36%;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.2) 55%,rgba(255,255,255,0));
+  -webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.light::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(5% 13% at 20% 27%, #fff, rgba(255,255,255,0) 70%),radial-gradient(22% 9% at 66% 86%, rgba(255,255,255,.75), rgba(255,255,255,0) 72%)}
+.grip{position:absolute;inset:0;cursor:grab;pointer-events:auto}
+
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+.panel{display:none}
+.panel.show{display:block}
+.panel.show>*{animation:rise .5s var(--ease) both}
+.panel.show>*:nth-child(2){animation-delay:.04s}.panel.show>*:nth-child(3){animation-delay:.08s}.panel.show>*:nth-child(4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 2px 12px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.kpis.k4{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 15px;box-shadow:var(--lift)}
+.kpi b{display:block;font:700 23px var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.025em;margin-top:6px;color:var(--ink)}
+.kpi small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.hl{background:var(--ink);border-color:var(--ink)}.kpi.hl .label{color:#9AA0A8}.kpi.hl b{color:var(--neon)}.kpi.hl small{color:#9AA0A8}
+.kpi.act{cursor:pointer}.kpi.act:active{transform:scale(.98)}
+.chart{display:grid;grid-template-columns:repeat(var(--n,7),1fr);gap:8px;align-items:end;height:150px;margin-top:16px}
+.bar-c{display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.bar-c .b{width:100%;max-width:34px;border-radius:9px 9px 4px 4px;background:#E7EAE3;transition:height .8s var(--ease);min-height:4px}
+.bar-c.hi .b{background:linear-gradient(180deg,#D5FF00,#9BD000);box-shadow:0 6px 16px -8px rgba(120,160,0,.8)}
+.bar-c span{font:600 10px var(--ftext);color:var(--muted)}
+.bar-c em{font:600 10px var(--ftext);font-style:normal;color:var(--ink)}
+
+/* listas */
+.search{position:relative;margin-bottom:12px}
+.search svg{position:absolute;left:14px;top:15px;width:18px;height:18px;stroke:var(--dim);fill:none;stroke-width:2}
+.search .field{padding-left:42px}
+.subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{flex-shrink:0;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:#fff;font:600 12.5px var(--ftext);color:var(--muted);display:flex;align-items:center;gap:6px}
+.subtabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.subtabs button i{font-style:normal;font-size:11px;opacity:.75}
+.person{display:flex;align-items:center;gap:13px;width:100%;text-align:left}
+.av{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font:700 15px var(--display);background:linear-gradient(135deg,#E8FF7A,#A7D600);color:#0B0C0E;flex-shrink:0;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.dcard{margin-bottom:10px;padding:16px}
+.dstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.dstats div{min-width:0}
+.dstats b{display:block;font:700 15px var(--display);font-variant-numeric:tabular-nums;color:var(--ink);margin-top:3px;white-space:nowrap}
+.dstats .label{font-size:9.5px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:28px 16px;color:var(--muted)}
+.li{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li .grow{flex:1;min-width:0}
+.li .amt{font:700 15px var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+
+/* link do parceiro */
+.linkbox{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:16px;background:#F3F5EF;border:1px solid var(--line)}
+.linkbox code{flex:1;min-width:0;font:500 13.5px var(--code);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.qr{width:200px;height:200px;margin:16px auto 4px;padding:12px;background:#fff;border-radius:20px;border:1px solid var(--line);box-shadow:var(--lift)}
+.qr svg,.qr img{width:100%;height:100%;display:block}
+
+/* sheet & toast */
+.sheet{position:fixed;inset:0;z-index:150;display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet .scrim{position:absolute;inset:0;background:rgba(11,12,14,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet .pnl{position:relative;width:min(540px,100%);max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));background:#fff;animation:rise .3s ease}
+@media(min-width:640px){.sheet{align-items:center}.sheet .pnl{border-radius:26px}}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:11px 0;font-size:14px;border-top:1px solid var(--line)}
+.kv:first-child{border-top:0}
+.kv span:first-child{color:var(--muted)}.kv span:last-child{text-align:right;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,16px);opacity:0;z-index:300;pointer-events:none;max-width:calc(100vw - 32px);width:max-content;
+  display:flex;align-items:center;gap:10px;padding:11px 16px 11px 11px;border-radius:16px;background:var(--ink);color:#fff;box-shadow:0 18px 40px -12px rgba(11,12,14,.5);font:500 14px var(--ftext);transition:.3s var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast i{width:24px;height:24px;border-radius:8px;background:var(--neon);color:#000;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;flex-shrink:0}
+.toast.err i{background:var(--red);color:#fff}
+.banner{margin:10px 16px 0;padding:10px 14px;border-radius:14px;font-size:13px;display:flex;gap:10px;align-items:center;background:var(--amber-bg);color:#7A4F0F;border:1px solid rgba(183,121,31,.25)}
+
+/* ===== v3: identidade verde-lima, gráficos e mapa ao vivo ===== */
+img.logo,img.sp-logo{background:none;padding:0;display:block;object-fit:cover;box-shadow:0 0 0 1px var(--line),0 8px 18px -10px rgba(11,12,14,.35)}
+img.sp-logo{margin-inline:auto;box-shadow:0 0 0 1px var(--line),0 24px 50px -18px rgba(92,154,0,.45)}
+.kpi{transition:transform .2s var(--ease),box-shadow .2s}
+.delta{display:inline-flex;vertical-align:middle;white-space:nowrap;align-items:center;gap:3px;font:600 11px var(--ftext);padding:2px 7px;border-radius:999px;margin-top:6px}
+.delta.up{color:var(--green);background:var(--green-bg)}.delta.down{color:var(--red);background:var(--red-bg)}
+.kpi.hl{background:radial-gradient(120% 90% at 100% 0%,rgba(213,255,0,.28),transparent 60%),#0B0C0E}
+.seg2{display:inline-flex;padding:3px;border-radius:11px;background:#ECEEE9}
+.seg2{flex-shrink:0}.seg2 button{white-space:nowrap;height:28px;padding:0 11px;border-radius:8px;font:600 12px var(--ftext);color:var(--muted)}
+.seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(11,12,14,.12)}
+.ac{position:relative;margin-top:12px;touch-action:pan-y}
+.ac svg{display:block;width:100%;height:auto;overflow:visible}
+.ac .ln{fill:none;stroke:#5C9A00;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.4s var(--ease) .1s forwards}
+.ac .ar{opacity:0;animation:fadeIn .9s ease .5s forwards}
+.ac .gl{stroke:rgba(11,12,14,.06);stroke-width:1}
+.ac .xl{font:600 9px var(--ftext);fill:#9AA0A8}
+.ac .cur{opacity:0;transition:opacity .15s}
+.ac.hov .cur{opacity:1}
+.ac-tip{position:absolute;top:-6px;transform:translateX(-50%);padding:5px 9px;border-radius:9px;background:var(--ink);color:#fff;font:600 11.5px var(--ftext);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.ac.hov .ac-tip{opacity:1}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fadeIn{to{opacity:1}}
+.donut{display:flex;align-items:center;gap:16px;margin-top:10px}
+.donut svg{width:118px;height:118px;flex-shrink:0}
+.donut circle{transition:stroke-dasharray .8s var(--ease)}
+.donut .dn{font:700 22px var(--display);fill:var(--ink)}.donut .ds{font:600 8px var(--ftext);fill:#9AA0A8;letter-spacing:.08em}
+.lg{flex:1;min-width:0;display:grid;gap:7px}
+.lg div{display:flex;align-items:center;gap:8px;font-size:13px}
+.lg i{width:9px;height:9px;border-radius:3px;flex-shrink:0}.lg span{flex:1;color:var(--muted)}.lg b{font:700 13px var(--display);color:var(--ink)}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:70px;margin-top:14px}
+.hours i{display:block;border-radius:4px 4px 2px 2px;background:#E7EAE3;min-height:3px}
+.hours i.pk{background:linear-gradient(180deg,#D5FF00,#5C9A00)}
+.hours-x{display:flex;justify-content:space-between;font:600 9.5px var(--ftext);color:var(--dim);margin-top:6px}
+.hb{display:grid;gap:11px;margin-top:12px}
+.hb .r{display:grid;gap:5px}
+.hb .t{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.hb .t b{font:700 13.5px var(--display);color:var(--ink);white-space:nowrap}
+.hb .trk{height:8px;border-radius:5px;background:#EEF1EC;overflow:hidden}.hb .trk i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#5C9A00,#D5FF00);transition:width .8s var(--ease)}
+.split{display:flex;height:12px;border-radius:7px;overflow:hidden;background:#EEF1EC;margin-top:12px}
+.split i{display:block;height:100%}
+.stars-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.stars-row .trk{flex:1;height:6px;border-radius:4px;background:#EEF1EC;overflow:hidden}.stars-row .trk i{display:block;height:100%;background:#F59E0B;border-radius:4px}
+.st5{color:#F59E0B;letter-spacing:1px;white-space:nowrap}
+.g2{display:grid;gap:10px;margin-top:10px}
+@media(min-width:620px){.g2{grid-template-columns:1fr 1fr}}
+#liveMap{height:340px;border-radius:18px;overflow:hidden;background:#E9ECE6;z-index:0}
+.mapcard{padding:8px}
+.map-lg{display:flex;gap:14px;flex-wrap:wrap;padding:10px 8px 4px;font-size:12px;color:var(--muted)}
+.map-lg span{display:flex;align-items:center;gap:6px}.map-lg i{width:10px;height:10px;border-radius:50%}
+.mk{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#0B0C0E;color:#D5FF00;font:700 12px var(--display);border:2.5px solid #fff;box-shadow:0 6px 14px -4px rgba(11,12,14,.5)}
+.mk.busy{background:#5C9A00;color:#fff}
+.mk.pin{width:26px;height:26px;background:#F59E0B;color:#fff;font-size:12px}
+.mk.pulse::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(124,196,0,.5);animation:mkp 1.8s ease-out infinite}
+@keyframes mkp{from{transform:scale(.7);opacity:1}to{transform:scale(1.5);opacity:0}}
+.leaflet-container{font-family:var(--ftext)}
+.livebadge{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--ftext);color:var(--green)}
+.livebadge i{width:7px;height:7px;border-radius:50%;background:#7CC400;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.notice{display:flex;gap:12px;padding:14px 16px;border-radius:18px;background:#0B0C0E;color:#fff;margin-bottom:10px}
+.notice b{display:block;font:600 14.5px var(--display)}.notice p{font-size:13px;color:#B8BEC6;margin-top:2px;line-height:1.4}
+.notice .n-ico{width:34px;height:34px;border-radius:11px;background:rgba(213,255,0,.16);color:#D5FF00;display:grid;place-items:center;flex-shrink:0}
+textarea.field{height:auto;padding:12px 15px;resize:vertical;min-height:86px;line-height:1.4}
+select.field{appearance:none;-webkit-appearance:none}
+.tab span{font-size:10.5px}
+.rtdot{width:9px;height:9px;border-radius:50%;background:#C9CFD6;flex-shrink:0;transition:background .3s}
+.rtdot.on{background:#7CC400;box-shadow:0 0 0 3px rgba(124,196,0,.2);animation:blink 2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v6 · sistema, cronómetros, agenda */
+.i3dm{width:34px;height:34px;flex-shrink:0;filter:drop-shadow(0 4px 7px rgba(11,12,14,.22))}
+.hstrip{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:10px}
+.hstrip b{font:600 15px var(--display);color:var(--ink)}
+.hstrip.ok{border-color:rgba(63,110,0,.22)}
+.hstrip.warn{border-color:rgba(183,121,31,.4);background:var(--amber-bg)}
+.hstrip.bad{border-color:rgba(217,58,58,.4);background:var(--red-bg)}
+.alerts{display:grid;gap:8px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;font:500 13.5px var(--ftext);line-height:1.45}
+.alert.red{background:var(--red-bg);color:#8c1d1d;border:1px solid rgba(217,58,58,.25)}
+.alert.amber{background:var(--amber-bg);color:#7a4f10;border:1px solid rgba(183,121,31,.25)}
+.alert.okk{background:var(--green-bg);color:var(--green);border:1px solid rgba(63,110,0,.2)}
+.kpi .of{font-size:.55em;color:var(--muted);font-weight:600;margin-left:2px}
+.cyc{position:relative;height:7px;border-radius:99px;background:rgba(11,12,14,.07);overflow:hidden;margin:8px 0 6px}
+.cyc i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:linear-gradient(90deg,#5C9A00,#9AD600);transition:width .9s linear}
+.mbusy .cyc i{background:linear-gradient(90deg,#F59E0B,#FCD34D)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.kv:first-of-type{margin-top:8px}
+.kv span{color:var(--muted)}
+.kv b{color:var(--ink);font-weight:600;text-align:right}
+.spark{display:block;width:100%;height:56px;margin-top:10px}
+.mbusy{padding:12px 0;border-top:1px solid var(--line)}
+.mbusy:first-of-type{margin-top:10px}
+.mb-clock{font:600 15px var(--display);color:#B7791F;font-variant-numeric:tabular-nums}
+.schip{font-weight:600;color:var(--ink)}
+
+/* ===== v7 · SF-style outline + Liquid Glass ===== */
+:root{--lg-bg1:rgba(255,255,255,.78);--lg-bg2:rgba(255,255,255,.52);--lg-brd:rgba(255,255,255,.95);--lg-brd2:rgba(11,12,14,.07);--lg-hi:rgba(255,255,255,1);--lg-sh:0 12px 30px -16px rgba(11,12,14,.28);--lg-solid:rgba(255,255,255,.98);--spring:cubic-bezier(.3,.7,.35,1.25);--ease-out:cubic-bezier(.2,.8,.2,1)}
+svg.sf{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;overflow:visible}
+svg.sf.sf-f{fill:currentColor;stroke:none;display:none}
+.active>svg.sf-o,.on>svg.sf-o,[aria-selected="true"]>svg.sf-o{display:none}
+.active>svg.sf-f,.on>svg.sf-f,[aria-selected="true"]>svg.sf-f{display:block;animation:sfPop .38s var(--spring)}
+@keyframes sfPop{0%{transform:scale(.72);opacity:.4}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+svg[viewBox="0 0 24 24"]{stroke-linecap:round;stroke-linejoin:round}
+.ico svg,.icon-btn svg,.btn svg{stroke-width:1.6}
+/* mosaico de vidro para ícones */
+.gi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex-shrink:0;color:var(--ink);
+  background:radial-gradient(120% 80% at 25% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(160deg,rgba(255,255,255,.95),rgba(241,250,219,.9));
+  border:1px solid var(--lg-brd);box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 -6px 12px -8px rgba(0,0,0,.25),var(--lg-sh);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%)}
+.gi svg.sf{width:23px;height:23px}
+.gi.sm{width:34px;height:34px;border-radius:11px} .gi.sm svg.sf{width:19px;height:19px}
+.gi.lg{width:56px;height:56px;border-radius:18px} .gi.lg svg.sf{width:28px;height:28px}
+/* Liquid Glass: só nos elementos flutuantes e de destaque */
+.top,.icon-btn,.sheet .pnl,.toast,.hstrip,.leaflet-bar a,.map-lg{background:radial-gradient(140% 90% at 15% -10%,rgba(255,255,255,.16),transparent 50%),linear-gradient(180deg,var(--lg-bg1),var(--lg-bg2))!important;
+  border:1px solid var(--lg-brd)!important;box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 0 0 .5px var(--lg-brd2),var(--lg-sh)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(185%);backdrop-filter:blur(22px) saturate(185%)}
+/* toque: resposta física imediata */
+.btn,.icon-btn,.subtabs button,.kpi.act,.hstrip,.seg2 button{transition:transform .22s var(--spring),box-shadow .2s,background-color .2s,opacity .2s}
+@media(hover:hover){.btn:hover,.icon-btn:hover{filter:brightness(1.06)}}
+.btn:active,.icon-btn:active,.subtabs button:active,.kpi.act:active,.hstrip:active,.seg2 button:active{transform:scale(.965)}
+.btn-neon{position:relative;overflow:hidden}
+.btn-neon::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%);mix-blend-mode:soft-light}
+/* estados que mudam: entrada suave */
+@keyframes stIn{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+.alert,.locked,.trip-note,.bkc-cr,.hstrip{animation:stIn .35s var(--ease-out) both}
+@keyframes okPop{0%{transform:scale(.4);opacity:0}55%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.proc .ok,#procOk{animation:okPop .55s var(--spring) both}
+.sf-spin{animation:sfSpin .9s linear infinite} @keyframes sfSpin{to{transform:rotate(360deg)}}
+/* aparelhos fracos, sem suporte ou "reduzir transparência": vidro sólido, sem desfoque */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .top,.icon-btn,.sheet .pnl,.toast,.hstrip,.leaflet-bar a,.map-lg,.gi{background:var(--lg-solid)!important} }
+html.lite .top, html.lite .icon-btn, html.lite .sheet .pnl, html.lite .toast, html.lite .hstrip, html.lite .leaflet-bar a, html.lite .map-lg,html.lite .gi{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--lg-solid)!important}
+@media (prefers-reduced-transparency:reduce){ .top,.icon-btn,.sheet .pnl,.toast,.hstrip,.leaflet-bar a,.map-lg,.gi{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--lg-solid)!important} }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.gi{color:var(--green)}
+.hstrip.bad .gi{color:var(--red)} .hstrip.warn .gi{color:var(--amber)}
+.mbusy .gi,.card .gi.sm{color:var(--green)}
+.top{border-bottom:1px solid rgba(11,12,14,.06)!important}
+.sf-in{width:13px!important;height:13px!important;vertical-align:-2px;margin-right:3px;stroke-width:1.9!important}
+
+/* ===== v8: mapa BY TUK ao vivo ===== */
+#liveMap{background:#071a33}
+.lm-wrap{position:relative}
+.lm-open{position:absolute;right:10px;top:10px;z-index:5;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:11px;background:rgba(7,22,44,.85);border:1px solid rgba(46,230,138,.4);color:#2ee68a;font:700 12.5px var(--ftext,system-ui);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lm-go{cursor:pointer}
+.lm-full{position:fixed;inset:0;z-index:170;background:#071a33}
+.lm-full.hidden{display:none}
+.lm-slot,.lm-slot>#liveMap{position:absolute!important;inset:0;height:auto!important;border-radius:0!important}
+html.lm-on body{overflow:hidden}
+.lm-panel{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));bottom:12px;width:360px;display:flex;flex-direction:column;border-radius:20px;background:rgba(7,22,44,.82);border:1px solid rgba(120,170,230,.18);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);color:#e8f1ff;box-shadow:0 12px 34px rgba(0,0,0,.45);overflow:hidden}
+.lm-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px}
+.lm-head b{font:750 16px var(--ftext,system-ui)}.lm-clock{font:600 13px ui-monospace,Menlo,monospace;color:#2ee68a}
+.lm-x{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(120,170,230,.12);border:1px solid rgba(120,170,230,.18);color:#e8f1ff}
+.lm-k{display:flex;gap:8px;padding:0 14px 10px;flex-wrap:wrap}
+.lm-k span{font:600 12px var(--ftext,system-ui);color:#8fa9cc;background:rgba(120,170,230,.08);border:1px solid rgba(120,170,230,.14);padding:6px 9px;border-radius:10px}
+.lm-k b{color:#2ee68a;font-size:14px;margin-right:2px}.lm-k .warn b{color:#f5b23c}
+.lm-list{flex:1;overflow:auto;padding:0 8px 10px;-webkit-overflow-scrolling:touch}
+.lm-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:13px;border:1px solid transparent;background:transparent;color:#e8f1ff;margin-top:4px}
+.lm-row:not([disabled]):hover,.lm-row.sel{background:rgba(46,230,138,.08);border-color:rgba(46,230,138,.25)}
+.lm-row[disabled]{opacity:.7}
+.lm-t{flex:1;min-width:0}.lm-t b{display:block;font:650 14px var(--ftext,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lm-t small{display:block;font:500 12px var(--ftext,system-ui);color:#8fa9cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm-dot{width:10px;height:10px;border-radius:50%;flex:none;background:#2ee68a;box-shadow:0 0 8px rgba(46,230,138,.7)}
+.lm-dot.pending{background:#f5b23c;box-shadow:0 0 8px rgba(245,178,60,.6)}.lm-dot.free{background:#9cb9de;box-shadow:none}
+.lm-empty{color:#8fa9cc;font:500 13px var(--ftext,system-ui);padding:14px}
+@media (max-width:760px){.lm-panel{left:8px;right:8px;top:auto;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:42vh}.lm-full .maplibregl-ctrl-top-right{top:env(safe-area-inset-top,0px)}.lm-full .maplibregl-ctrl-bottom-right{bottom:calc(44vh + 10px)}}
+/* ===================================================================
+   v17 · "Vidro claro BY TUK" — inspirado no Dashboard V63:
+   foto da Ponte 25 de Abril clara e desfocada, painéis de vidro branco,
+   menu lateral em ecrãs largos e destaque em verde-limão BY TUK.
+   =================================================================== */
+:root{--glass:rgba(255,255,255,.58);--glass-brd:rgba(255,255,255,.85);--glass-sh:0 1px 0 rgba(255,255,255,.9) inset,0 22px 44px -26px rgba(30,40,60,.35)}
+html{background:#EEF1F4}
+body{background:transparent}
+.bg{background:#EEF1F4}
+.bg::before{background:url(assets/bg-ponte.webp) center 38%/cover no-repeat;-webkit-mask:none;mask:none;filter:blur(28px) saturate(1.25) brightness(1.08);transform:scale(1.14);opacity:1}
+.bg::after{content:'';position:absolute;inset:0;background:radial-gradient(640px 380px at var(--gx,50%) 0%, rgba(var(--neon-rgb),.22), transparent 70%),linear-gradient(180deg,rgba(255,255,255,.55),rgba(244,246,248,.78))}
+.card,.kpi,.dcard,.mapcard{background:var(--glass);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%)}
+.card{border-radius:26px}.kpi{border-radius:22px}
+.kpi.hl{background:linear-gradient(150deg,#E8FF5C 0%,#CBF200 55%,#9BD000 100%);border-color:rgba(255,255,255,.9);box-shadow:0 22px 44px -22px rgba(140,190,0,.6),inset 0 1px 0 rgba(255,255,255,.7)}
+.kpi.hl .label,.kpi.hl small{color:rgba(11,12,14,.6)}.kpi.hl b{color:#0B0C0E}
+.title{font-weight:700}
+.toast{color:var(--ink)!important}
+/* barra (telemóvel) em vidro branco */
+.tabbar{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 22px 44px -24px rgba(30,40,60,.35);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%)}
+/* cartão de destaque */
+.spot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:22px;border-radius:26px;margin-bottom:10px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(213,255,0,.35),transparent 55%),rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.9);box-shadow:var(--glass-sh);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%)}
+.spot .tag{display:inline-flex;align-items:center;gap:7px;min-height:26px;padding:5px 11px;border-radius:999px;background:rgba(11,12,14,.06);color:var(--ink);font:600 11.5px var(--ftext);line-height:1.3}
+.spot .tag i{width:7px;height:7px;border-radius:50%;background:#7CC400;box-shadow:0 0 8px rgba(124,196,0,.7);flex:none}
+.spot h3{font:700 clamp(22px,4.4vw,30px)/1.12 var(--display);letter-spacing:-.025em;color:var(--ink);margin:12px 0 6px}
+.spot h3 em{font-style:normal;font-family:var(--display);font-weight:700;color:#4E7A00}
+.spot p{color:var(--muted);font-size:13.5px;max-width:42ch}
+.spot .acts2{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ring{position:relative;width:118px;height:118px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .rb{stroke:rgba(11,12,14,.08)}.ring .rf{stroke:url(#ringG);transition:stroke-dashoffset 1s var(--ease)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:700 24px var(--display);color:var(--ink)}.ring small{font-size:11px;color:var(--muted)}
+@media(max-width:560px){.spot{grid-template-columns:minmax(0,1fr) 78px;align-items:start;gap:12px;padding:20px}.ring{width:78px;height:78px}.ring b{font-size:18px}.ring small{font-size:10px}}
+/* ===== ecrã largo: menu lateral ===== */
+.side-brand,.side-lbl,.side-foot{display:none}
+@media(min-width:980px){
+  #app{padding-left:268px}
+  .top{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .top>.row:first-child{visibility:hidden}
+  .hero,main{max-width:1120px}
+  .hero,main{padding-left:28px;padding-right:28px}
+  .bar-slot{position:fixed;z-index:45;left:16px;top:16px;bottom:16px;width:236px;margin:0;padding:18px 12px;display:flex;flex-direction:column;gap:18px;border-radius:28px;
+    background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 30px 60px -30px rgba(30,40,60,.4);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%)}
+  .side-brand{display:flex;align-items:center;gap:10px;padding:2px 8px}
+  .side-brand img{width:38px;height:38px;border-radius:12px}
+  .side-brand b{display:block;font:700 14px var(--display);color:var(--ink)}.side-brand small{font-size:11px;color:var(--muted)}
+  .side-lbl{display:block;font:600 10.5px var(--ftext);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:0 12px}
+  .tabbar{width:100%;height:auto;display:flex!important;flex-direction:column;align-items:stretch;gap:4px;padding:0;background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;touch-action:auto}
+  .tabbar .light{display:none}
+  .tab{width:100%;height:46px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;border-radius:14px;color:#4A5058;transition:background .2s,color .2s}
+  .tab:hover{background:rgba(255,255,255,.55);color:var(--ink)}
+  .tab span{font-size:14px!important;font-weight:600}
+  .tab.active{background:#fff;color:var(--ink);box-shadow:0 10px 24px -12px rgba(30,40,60,.45)}
+  .tab .tb{position:static;margin-left:auto}
+  .side-foot{display:flex;flex-direction:column;margin-top:auto;padding:12px;border-radius:18px;background:rgba(213,255,0,.22);border:1px solid rgba(255,255,255,.8);font-size:12px;color:#4A5058}
+  .side-foot b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+  .kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sheet{padding-left:268px}
+}
+</style>
+<script>/* vidro leve em telemóveis Android mais fracos ou sem suporte */(function(){try{var n=navigator,m=n.deviceMemory||8,c=n.hardwareConcurrency||8,a=/Android/i.test(n.userAgent),s=window.CSS&&(CSS.supports('backdrop-filter','blur(1px)')||CSS.supports('-webkit-backdrop-filter','blur(1px)'));if((a&&(m<=3||c<=4))||!s)document.documentElement.classList.add('lite')}catch(e){}})();</script>
+</head>
+<body class="lock">
+<div class="bg" id="bg"></div>
+<div class="splash" id="splash" aria-hidden="true"><div style="text-align:center"><img class="sp-logo" src="icons/logo.svg" alt="BY TUK Manager"><div class="sp-name">BY TUK</div><div class="sp-tag">PARCEIROS · MANAGER</div></div></div>
+
+<!-- ================= LOGIN ================= -->
+<section class="auth hidden" id="auth">
+  <div class="row" style="gap:12px;margin-bottom:30px"><img class="logo" src="icons/logo.svg" alt=""><div class="brand"><b>BY TUK</b><small>MANAGER · PARCEIROS</small></div></div>
+  <h1 class="h1" id="authTitle">Área de gestão.</h1>
+  <p class="small muted" id="authSub" style="margin-top:8px;line-height:1.5">Entre como manager para gerir toda a operação.</p>
+  <div class="seg" id="seg" role="tablist">
+    <span class="seg-glass" id="segGlass" aria-hidden="true"></span>
+    <button class="on" id="segM" onclick="authMode('manager')"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 4 3.5 7 8 8 4.5-1 8-4 8-8V7z"/></svg>Manager</button>
+    <button id="segP" onclick="authMode('partner')"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>Parceiro</button>
+  </div>
+  <form class="stack" onsubmit="doLogin(event)" novalidate style="display:grid;gap:12px">
+    <label class="fl"><span class="label">Email</span><input class="field" id="lEmail" type="email" autocomplete="email" inputmode="email" placeholder="nome@empresa.pt"></label>
+    <label class="fl"><span class="label">Palavra-passe</span><input class="field" id="lPw" type="password" autocomplete="current-password" placeholder="••••••••"></label>
+    <button type="button" class="auth-forgot" id="lForgot" onclick="forgotPw()">Esqueci-me da palavra-passe</button>
+    <p class="err" id="lErr"></p>
+    <button class="btn btn-ink btn-block" id="lBtn" style="margin-top:4px">Entrar</button>
+  </form>
+  <div class="auth-sec" id="authTip">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>
+    <span>Ligação encriptada · Acesso só por convite</span>
+  </div>
+  <footer class="auth-foot">
+    <nav aria-label="Informação legal"><a href="https://site-cliente-red.vercel.app/termos.html" target="_blank" rel="noopener">Termos</a><i aria-hidden="true"></i><a href="https://site-cliente-red.vercel.app/privacidade.html" target="_blank" rel="noopener">Privacidade</a></nav>
+    <p>© 2026 BY TUK · Mobilidade e Turismo, Lisboa</p>
+  </footer>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="row" style="gap:10px"><img class="logo" src="icons/logo.svg" alt=""><div class="brand"><b style="font-size:13px">BY TUK</b><small id="roleSub">GESTÃO</small></div></div>
+    <div class="row" style="gap:8px">
+      <span class="role-pill" id="rolePill">Manager</span>
+      <span class="rtdot" id="rtDot" title="Ligação em tempo real"></span>
+      <button class="icon-btn" onclick="refreshAll(true)" aria-label="Atualizar"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+      <button class="icon-btn" onclick="logout()" aria-label="Sair"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+    </div>
+  </header>
+  <div id="banners"></div>
+  <section class="hero">
+    <div class="eyebrow"><span id="dayLbl"></span><span class="bar"></span><span class="count" id="count">01</span></div>
+    <h1 class="title" id="title">Olá.</h1>
+    <p class="subtitle" id="subtitle"></p>
+  </section>
+  <div class="bar-slot"><div class="side-brand"><img src="icons/logo.svg" alt=""><div><b>BY TUK</b><small id="sideRole">Gestão</small></div></div><span class="side-lbl">Menu</span><nav class="tabbar" id="tabbar" role="tablist" aria-label="Navegação"><div class="light" id="light"><div class="grip" id="grip"></div></div></nav><div class="side-foot" id="sideFoot"><b>BY TUK · Lisboa</b>Tuk tuks elétricos</div></div>
+  <main id="main"></main>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="scrim" onclick="closeSheet()"></div><div class="pnl" id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><i id="toastIco">✓</i><span id="toastMsg"></span></div>
+
+<script>window.__BT_THEME__="light";</script>
+<script src="native-bridge.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/maplibre-gl-csp.js"></script>
+<script src="vendor/btmap.js"></script>
+<script>
+const SF = {"house":"<path d=\"M3.5 10.6 12 3.9l8.5 6.7\"/><path d=\"M5.6 9.1v10.1c0 .5.4.9.9.9H10v-5.4h4v5.4h3.5c.5 0 .9-.4.9-.9V9.1\"/>","compass":"<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><path d=\"m15.4 8.6-2 5-4.8 1.8 2-5z\"/>","wheel":"<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><circle cx=\"12\" cy=\"12\" r=\"2.4\"/><path d=\"M12 14.4v6.4M9.7 11.3 3.6 9.7M14.3 11.3l6.1-1.6\"/>","card":"<rect x=\"3\" y=\"5.5\" width=\"18\" height=\"13\" rx=\"2.6\"/><path d=\"M3 9.8h18M6.8 15h3.4\"/>","pin":"<path d=\"M12 20.8s-6.4-5.8-6.4-11a6.4 6.4 0 0 1 12.8 0c0 5.2-6.4 11-6.4 11z\"/><circle cx=\"12\" cy=\"9.8\" r=\"2.3\"/>","grid":"<rect x=\"3.6\" y=\"3.6\" width=\"7\" height=\"7\" rx=\"1.8\"/><rect x=\"13.4\" y=\"3.6\" width=\"7\" height=\"7\" rx=\"1.8\"/><rect x=\"3.6\" y=\"13.4\" width=\"7\" height=\"7\" rx=\"1.8\"/><rect x=\"13.4\" y=\"13.4\" width=\"7\" height=\"7\" rx=\"1.8\"/>","bubble":"<path d=\"M5.2 4.6h13.6a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2H10.2l-4.3 3.3v-3.3h-.7a2 2 0 0 1-2-2V6.6a2 2 0 0 1 2-2z\"/>","tray":"<path d=\"M3.5 13.5 6 5.6c.2-.6.7-1 1.3-1h9.4c.6 0 1.1.4 1.3 1l2.5 7.9v4.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z\"/><path d=\"M3.5 13.5h4.6l1.4 2.4h5l1.4-2.4h4.6\"/>","map":"<path d=\"M9 4.2 3.6 6.3v13.5L9 17.7l6 2.1 5.4-2.1V4.2L15 6.3 9 4.2z\"/><path d=\"M9 4.2v13.5M15 6.3v13.5\"/>","chart":"<path d=\"M3.6 3.6v16.8h16.8\"/><path d=\"m7.4 14.6 3.8-3.9 3 3 5.2-5.9\"/>","person":"<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><circle cx=\"12\" cy=\"10\" r=\"3.1\"/><path d=\"M6.4 18.3a6.6 6.6 0 0 1 11.2 0\"/>","live":"<circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2\"/>","people":"<circle cx=\"9\" cy=\"8.4\" r=\"3.4\"/><path d=\"M2.8 19.8a6.3 6.3 0 0 1 12.4 0\"/><path d=\"M15.6 5.2a3.4 3.4 0 0 1 0 6.4M21.2 19.8a6.3 6.3 0 0 0-4.1-5.9\"/>","building":"<path d=\"M4.6 20.4V7.2L12 3.6l7.4 3.6v13.2M2.8 20.4h18.4M9.6 20.4v-4.8h4.8v4.8M8.4 8.8h.01M12 8.8h.01M15.6 8.8h.01M8.4 12.2h.01M12 12.2h.01M15.6 12.2h.01\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><path d=\"M8 12h.01M12 12h.01M16 12h.01\" stroke-width=\"2.4\"/>","list":"<path d=\"M8.8 6.4h11.6M8.8 12h11.6M8.8 17.6h11.6M4 6.4h.01M4 12h.01M4 17.6h.01\" />","link":"<path d=\"M10.2 13.8a4.4 4.4 0 0 0 6.6.5l2.6-2.6a4.4 4.4 0 0 0-6.2-6.2l-1.5 1.5\"/><path d=\"M13.8 10.2a4.4 4.4 0 0 0-6.6-.5l-2.6 2.6a4.4 4.4 0 0 0 6.2 6.2l1.5-1.5\"/>","bell":"<path d=\"M6 16.4v-5.8a6 6 0 0 1 12 0v5.8l1.6 1.9H4.4z\"/><path d=\"M10 20.6a2.1 2.1 0 0 0 4 0\"/>","calendar":"<rect x=\"3.6\" y=\"5\" width=\"16.8\" height=\"15.4\" rx=\"2.6\"/><path d=\"M3.6 9.6h16.8M8 3v3.6M16 3v3.6\"/>","calendar.check":"<rect x=\"3.6\" y=\"5\" width=\"16.8\" height=\"15.4\" rx=\"2.6\"/><path d=\"M3.6 9.6h16.8M8 3v3.6M16 3v3.6\"/><path d=\"m9 15 2.1 2.1 4-4\"/>","phone":"<path d=\"M8.2 3.8H6a2 2 0 0 0-2 2.1A15 15 0 0 0 18.1 20a2 2 0 0 0 2.1-2v-2.2a1 1 0 0 0-.8-1l-3.3-.7a1 1 0 0 0-1 .3l-1.4 1.6a12 12 0 0 1-5.7-5.7L9.6 9a1 1 0 0 0 .3-1l-.7-3.3a1 1 0 0 0-1-.9z\"/>","download":"<path d=\"M12 3.6v11M7.6 10.2l4.4 4.4 4.4-4.4M5 20.4h14\"/>","xmark":"<path d=\"M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8\"/>","chevron":"<path d=\"m9.4 5.4 6.6 6.6-6.6 6.6\"/>","check":"<path d=\"m5 12.6 4.4 4.4L19 7.4\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><path d=\"M12 7v5.2l3.3 2\"/>","timer":"<circle cx=\"12\" cy=\"13.2\" r=\"7.6\"/><path d=\"M12 9.4v3.8l2.6 1.6M9.6 2.6h4.8M18.6 6.6l1.4-1.4\"/>","star":"<path d=\"m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6L12 16.7l-5 2.6.9-5.6-4-4 5.6-.8z\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><path d=\"M3.2 12h17.6M12 3.2c2.4 2.5 3.6 5.4 3.6 8.8s-1.2 6.3-3.6 8.8M12 3.2C9.6 5.7 8.4 8.6 8.4 12s1.2 6.3 3.6 8.8\"/>","lock":"<rect x=\"4.8\" y=\"10.4\" width=\"14.4\" height=\"10.2\" rx=\"2.4\"/><path d=\"M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8M12 14.4v2.2\"/>","shield":"<path d=\"M12 3.4 5 6v5.6c0 4.4 3 7.8 7 9 4-1.2 7-4.6 7-9V6z\"/><path d=\"m8.8 12 2.2 2.2 4.2-4.4\"/>","location":"<path d=\"M20.2 3.8 3.8 10.9l7 2.3 2.3 7z\"/>","search":"<circle cx=\"10.8\" cy=\"10.8\" r=\"6.6\"/><path d=\"m20.2 20.2-4.7-4.7\"/>","plus":"<path d=\"M12 5v14M5 12h14\"/>","euro":"<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><path d=\"M15.2 8.7a4.2 4.2 0 1 0 0 6.6M7.4 10.6h6M7.4 13.4h6\"/>","pulse":"<path d=\"M3 12.4h3.8l2.2-5.2 4 10.2 2.2-5h5.8\"/>","refresh":"<path d=\"M19.8 11.2a7.9 7.9 0 1 1-2.3-5.6\"/><path d=\"M19.8 4.4v4.6h-4.6\"/>","logout":"<path d=\"M14 4.4H7.6a2 2 0 0 0-2 2v11.2a2 2 0 0 0 2 2H14M10 12h10.4M17.2 8.6l3.2 3.4-3.2 3.4\"/>","tuk":"<path d=\"M3.4 16.2v-4.3a2 2 0 0 1 2-2h4.2l2.6-3.6h5.4a2 2 0 0 1 2 2v7.9M3.4 16.2h17.2M12.2 6.3v9.9\"/><circle cx=\"7.2\" cy=\"17.4\" r=\"1.9\"/><circle cx=\"17\" cy=\"17.4\" r=\"1.9\"/>","bolt":"<path d=\"M13 3 5.4 13.2h6L10.8 21l7.8-10.4h-6.2z\"/>","sparkles":"<path d=\"M11 4.2 12.6 9l4.8 1.6-4.8 1.6L11 17l-1.6-4.8-4.8-1.6L9.4 9zM18.2 3.2l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6zM17.6 15.6l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z\"/>","hand":"<path d=\"M8 12.6V6.2a1.4 1.4 0 0 1 2.8 0v5.2M10.8 11V4.8a1.4 1.4 0 0 1 2.8 0V11M13.6 11V6a1.4 1.4 0 0 1 2.8 0v6.8M16.4 9.8a1.4 1.4 0 0 1 2.8 0v4a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.6-2.2l-3.1-3.9a1.4 1.4 0 0 1 2.1-1.8L8 15\"/>"};
+const SFF = {"house":"<path fill-rule=\"evenodd\" d=\"M11.5 3.3a.8.8 0 0 1 1 0l8.4 6.6a.75.75 0 1 1-.93 1.18L19 10.3v8.9a1.8 1.8 0 0 1-1.8 1.8H14v-5.6h-4V21H6.8A1.8 1.8 0 0 1 5 19.2v-8.9l-.97.77a.75.75 0 1 1-.93-1.18Z\"/>","compass":"<path fill-rule=\"evenodd\" d=\"M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8Zm3.9 5.5-2.2 5.6-5.6 2.2 2.2-5.6Z\"/>","wheel":"<circle cx=\"12\" cy=\"12\" r=\"8.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><circle cx=\"12\" cy=\"12\" r=\"3.3\"/><path d=\"M12 14.4v6.4M9.7 11.3 3.6 9.7M14.3 11.3l6.1-1.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\"/>","card":"<path fill-rule=\"evenodd\" d=\"M5.6 5h12.8A2.6 2.6 0 0 1 21 7.6V9H3V7.6A2.6 2.6 0 0 1 5.6 5ZM3 10.8h18v5.6a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 16.4Zm3.8 3.4a.8.8 0 0 0 0 1.6h3.4a.8.8 0 0 0 0-1.6Z\"/>","pin":"<path fill-rule=\"evenodd\" d=\"M12 2.7a7.1 7.1 0 0 0-7.1 7.1c0 5.6 6.4 11.4 6.7 11.6a.6.6 0 0 0 .8 0c.3-.2 6.7-6 6.7-11.6A7.1 7.1 0 0 0 12 2.7Zm0 4.7a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8Z\"/>","grid":"<rect x=\"3.2\" y=\"3.2\" width=\"7.8\" height=\"7.8\" rx=\"2\"/><rect x=\"13\" y=\"3.2\" width=\"7.8\" height=\"7.8\" rx=\"2\"/><rect x=\"3.2\" y=\"13\" width=\"7.8\" height=\"7.8\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7.8\" height=\"7.8\" rx=\"2\"/>","bubble":"<path d=\"M5.2 4h13.6a2.6 2.6 0 0 1 2.6 2.6v8.2a2.6 2.6 0 0 1-2.6 2.6h-8.4l-4.1 3.2a.7.7 0 0 1-1.1-.6v-2.6A2.6 2.6 0 0 1 2.6 14.8V6.6A2.6 2.6 0 0 1 5.2 4Z\"/>","tray":"<path fill-rule=\"evenodd\" d=\"M7.3 4h9.4a2 2 0 0 1 1.9 1.4l2.4 7.4H16l-1.5 2.5h-5L8 12.8H3l2.4-7.4A2 2 0 0 1 7.3 4ZM3 14.3h4.2l1.5 2.5h6.6l1.5-2.5H21v3.9a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 18.2Z\"/>","map":"<path d=\"M8.3 3.7v13.6l-4.6 1.8a.8.8 0 0 1-1.1-.75V6.4c0-.3.2-.6.5-.7Zm1.5 0 4.4 1.6v13.6l-4.4-1.6Zm5.9 1.6 4.6-1.8a.8.8 0 0 1 1.1.75V17.6c0 .3-.2.6-.5.7l-5.2 2Z\"/>","chart":"<rect x=\"4\" y=\"12.5\" width=\"4\" height=\"8\" rx=\"1.2\"/><rect x=\"10\" y=\"8\" width=\"4\" height=\"12.5\" rx=\"1.2\"/><rect x=\"16\" y=\"3.5\" width=\"4\" height=\"17\" rx=\"1.2\"/>","person":"<path fill-rule=\"evenodd\" d=\"M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8Zm0 4.1a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6ZM6.8 18.4c1.2-1.8 3.1-2.9 5.2-2.9s4 1.1 5.2 2.9a7.6 7.6 0 0 1-10.4 0Z\"/>","live":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\"/>","people":"<circle cx=\"9\" cy=\"8.2\" r=\"3.8\"/><path d=\"M2.2 19.6A6.9 6.9 0 0 1 15.8 19.6c0 .5-.4.9-.9.9H3.1a.9.9 0 0 1-.9-.9Z\"/><path d=\"M15.4 4.5a3.8 3.8 0 0 1 0 7.4M21.6 19.8a6.9 6.9 0 0 0-4.4-6.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\"/>","building":"<path fill-rule=\"evenodd\" d=\"M11.6 3a.9.9 0 0 1 .8 0l7.3 3.5c.3.2.5.5.5.8v12.4h.9a.75.75 0 0 1 0 1.5H2.9a.75.75 0 0 1 0-1.5h.9V7.3c0-.3.2-.6.5-.8ZM9.6 15.2v4.5h4.8v-4.5ZM7.6 8a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm3.6 0a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm3.6 0a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm-7.2 3.5a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm3.6 0a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm3.6 0a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Z\"/>","ellipsis":"<path fill-rule=\"evenodd\" d=\"M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8ZM7 12a1.1 1.1 0 1 0 2.2 0A1.1 1.1 0 0 0 7 12Zm3.9 0a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 0 0-2.2 0Zm3.9 0a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 0 0-2.2 0Z\"/>","bell":"<path d=\"M12 3.9a6.4 6.4 0 0 0-6.4 6.4v5.9l-1.7 2a.7.7 0 0 0 .5 1.1h15.2a.7.7 0 0 0 .5-1.1l-1.7-2v-5.9A6.4 6.4 0 0 0 12 3.9ZM9.6 20.2a2.5 2.5 0 0 0 4.8 0Z\"/>","star":"<path d=\"m12 3.2 2.7 5.4 6 .9-4.3 4.2 1 5.9L12 16.8l-5.4 2.8 1-5.9-4.3-4.2 6-.9Z\"/>"};
+const sfi = (n, c = '') => `<svg class="sf ${c}" viewBox="0 0 24 24" aria-hidden="true">${SF[n] || ''}</svg>`;
+const sfp = (n, c = '') => !SFF[n] ? sfi(n, c) : sfi(n, c + ' sf-o') + (SFF[n] ? `<svg class="sf sf-f ${c}" viewBox="0 0 24 24" aria-hidden="true">${SFF[n]}</svg>` : '');
+
+/* ============================================================
+   BY TUK Parceiros & Manager — ligado ao mesmo servidor (Supabase)
+   Toda a informação vem de funções do servidor que verificam o papel
+   de quem pede: o manager vê tudo, cada parceiro só vê o seu.
+   ============================================================ */
+const SUPABASE_URL = 'https://jnygnmtuxpnazszratpc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Fro_pnRqAS112BhxbT338A_dbkIu1jk';
+const CLIENT_SITE = 'https://site-cliente-red.vercel.app/';
+const COMMISSION = 0.20;   // comissão da plataforma sobre cada viagem (o motorista recebe 80%)
+const sb = window.__SB_MOCK__ || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'bytuk-gestao-auth' } });
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const eur = n => '€' + (Math.round((+n || 0) * 100) / 100).toLocaleString('pt-PT', { minimumFractionDigits: (+n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const initials = n => (n || '?').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const fmtDate = ts => ts ? new Date(ts).toLocaleString('pt-PT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+const ERR = { forbidden: 'Sem permissão para esta área.', weak_password: 'Palavra-passe fraca: mínimo 8 caracteres.', email_exists: 'Já existe uma conta com este email.', code_exists: 'Este código de parceiro já existe.', 'Invalid login credentials': 'Email ou palavra-passe incorretos.' };
+const tr = e => { const m = (e && (e.message || e)) + ''; for (const k in ERR) if (m.includes(k)) return ERR[k]; return /fetch|Network/i.test(m) ? 'Sem ligação à internet.' : m; };
+
+let who = null, user = null, active = 0, TABS = [], data = {}, refreshT = null, wantRole = 'manager', tickN = 0;
+const setHTML = (id, h) => { const el = $(id); if (el && el.__h !== h) { el.innerHTML = h; el.__h = h; } };
+const goKey = k => go(TABS.findIndex(t => t.k === k));
+
+/* =================== LOGIN =================== */
+function authMode(r){
+  const changed = wantRole !== r; wantRole = r;
+  $('segM').classList.toggle('on', r === 'manager'); $('segP').classList.toggle('on', r === 'partner');
+  $('seg').classList.toggle('p', r === 'partner');
+  if (changed) { const g = $('segGlass'); g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash'); }
+  $('authTitle').textContent = r === 'manager' ? 'Área de gestão.' : 'Área do parceiro.';
+  $('authSub').textContent = r === 'manager' ? 'Entre como manager para gerir toda a operação.' : 'Acompanhe as viagens e a comissão do seu QR BY TUK.';
+}
+async function doLogin(e){
+  e.preventDefault();
+  const em = $('lEmail').value.trim().toLowerCase(), pw = $('lPw').value; $('lErr').classList.remove('show');
+  if (!em || !pw) { $('lErr').textContent = 'Escreva o email e a palavra-passe.'; $('lErr').classList.add('show'); return; }
+  const b = $('lBtn'); b.disabled = true; b.classList.add('busy');
+  const { error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+  b.disabled = false; b.classList.remove('busy');
+  if (error) { $('lErr').textContent = tr(error); $('lErr').classList.add('show'); return; }
+  $('lPw').value = '';
+}
+/* ----- Esqueci-me da palavra-passe ----- */
+const MGR_RESET_URL = 'https://parceiros-manager.vercel.app/?reset=1';
+let RECOV = /type=recovery/.test(location.hash) || /[?&]reset=1/.test(location.search), recShown = false, fgUntil = 0;
+async function forgotPw(){
+  const em = $('lEmail').value.trim().toLowerCase(), e = $('lErr');
+  e.classList.remove('ok');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { e.textContent = 'Escreva primeiro o seu email acima e toque outra vez em "Esqueci-me da palavra-passe".'; e.classList.add('show'); $('lEmail').focus(); return; }
+  if (Date.now() < fgUntil) { e.textContent = 'Já enviámos o link. Aguarde um minuto antes de pedir outro.'; e.classList.add('show'); return; }
+  const b = $('lForgot'); b.disabled = true;
+  try { await sb.auth.resetPasswordForEmail(em, { redirectTo: MGR_RESET_URL }); } catch (x) {}
+  fgUntil = Date.now() + 60000; setTimeout(() => { b.disabled = false; }, 60000);
+  e.textContent = 'Se existir uma conta com este email, enviámos um link para definir uma nova palavra-passe. Veja também o Spam.'; e.classList.add('show', 'ok');
+}
+function pwScore(v){ let n = 0; if (v.length >= 8) n++; if (v.length >= 12) n++; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) n++; if (/\d/.test(v)) n++; if (/[^A-Za-z0-9]/.test(v)) n++; return Math.min(n, 4); }
+function rsMeter(){ const v = $('rsPw').value, n = pwScore(v), c = ['#E5484D', '#E5484D', '#F59E0B', '#5C9A00', '#3F6E00'][n]; const i = $('rsBar'); i.style.width = (v ? 25 * Math.max(n, 1) : 0) + '%'; i.style.background = c; $('rsLbl').textContent = v ? ['Muito fraca', 'Fraca', 'Razoável', 'Boa', 'Forte'][n] : ''; }
+function openResetPw(expired){
+  recShown = true;
+  openSheet(expired ? `<h3 class="h2">Link expirado</h3><p class="small muted" style="margin:8px 0 16px;line-height:1.5">Este link já não é válido. Feche esta janela, escreva o seu email e toque outra vez em "Esqueci-me da palavra-passe".</p><button class="btn btn-ink btn-block" onclick="closeSheet()">Entendido</button>`
+  : `<h3 class="h2">Nova palavra-passe</h3><p class="small muted" style="margin:8px 0 16px;line-height:1.5">Escolha uma palavra-passe forte, com pelo menos 8 caracteres. Vai usá-la para entrar no BY TUK Manager.</p>
+    <form onsubmit="saveNewPw(event)" style="display:grid;gap:12px">
+      <label class="fl"><span class="label">Nova palavra-passe</span><input class="field" id="rsPw" type="password" autocomplete="new-password" minlength="8" oninput="rsMeter()"><div class="pwm"><i id="rsBar"></i></div><span class="xs muted" id="rsLbl"></span></label>
+      <label class="fl"><span class="label">Repetir</span><input class="field" id="rsPw2" type="password" autocomplete="new-password" minlength="8"></label>
+      <p class="err" id="rsErr"></p>
+      <button class="btn btn-ink btn-block" id="rsBtn">Guardar e entrar</button>
+    </form>`);
+}
+async function saveNewPw(ev){
+  ev.preventDefault();
+  const a = $('rsPw').value, b = $('rsPw2').value, e = $('rsErr'); e.classList.remove('show');
+  if (a.length < 8) { e.textContent = 'Use pelo menos 8 caracteres.'; e.classList.add('show'); return; }
+  if (pwScore(a) < 2) { e.textContent = 'Palavra-passe demasiado fraca. Junte maiúsculas, números ou símbolos.'; e.classList.add('show'); return; }
+  if (a !== b) { e.textContent = 'As duas palavras-passe não são iguais.'; e.classList.add('show'); return; }
+  const btn = $('rsBtn'); btn.disabled = true;
+  const { error } = await sb.auth.updateUser({ password: a });
+  btn.disabled = false;
+  if (error) { e.textContent = /same|different/i.test(error.message || '') ? 'Escolha uma palavra-passe diferente da anterior.' : 'Não foi possível guardar. Peça um link novo.'; e.classList.add('show'); return; }
+  RECOV = false; try { history.replaceState(null, '', location.pathname); } catch (x) {}
+  closeSheet(); toast('Palavra-passe guardada.');
+  const { data: s } = await sb.auth.getSession(); if (s && s.session) { user = s.session.user; await enter(); }
+}
+if (/error_code=otp_expired|error=access_denied/.test(location.hash)) { RECOV = false; addEventListener('load', () => { showAuth(); openResetPw(true); try { history.replaceState(null, '', location.pathname); } catch (x) {} }); }
+
+async function logout(){ clearInterval(refreshT); await sb.auth.signOut(); }
+sb.auth.onAuthStateChange(async (ev, session) => {
+  const u = session ? session.user : null;
+  if (u && (ev === 'PASSWORD_RECOVERY' || RECOV)) { user = u; showAuth(); if (!recShown) openResetPw(false); return; }
+  if (u && (!user || u.id !== user.id)) { user = u; await enter(); }
+  else if (!u && user) { user = null; who = null; showAuth(); }
+});
+function showAuth(){ $('app').classList.add('hidden'); $('auth').classList.remove('hidden'); document.body.classList.remove('lock'); }
+async function enter(){
+  const { data: w, error } = await sb.rpc('whoami');
+  if (error || !w || w.role === 'none') {
+    await sb.auth.signOut();
+    $('lErr').textContent = 'Esta conta não tem acesso à área de gestão. Use uma conta de manager ou de parceiro.'; $('lErr').classList.add('show'); return;
+  }
+  if (w.role === 'partner' && w.active === false) { await sb.auth.signOut(); $('lErr').textContent = 'A sua conta de parceiro está suspensa. Contacte a BY TUK.'; $('lErr').classList.add('show'); return; }
+  who = w;
+  $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('rolePill').textContent = w.role === 'manager' ? 'Manager' : 'Parceiro';
+  $('roleSub').textContent = w.role === 'manager' ? 'MANAGER' : 'PARCEIROS';
+  $('dayLbl').textContent = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'short' });
+  buildShell();
+  await refreshAll();
+  clearInterval(refreshT); refreshT = setInterval(() => { if (!document.hidden && !$('sheet').classList.contains('open')) refreshAll(); }, 30000);
+  subscribeLive();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && who) refreshAll(); });
+
+/* =================== TEMPO REAL ===================
+   Em vez de perguntar ao servidor de X em X segundos, o app fica a ouvir:
+   mal uma reserva, um motorista ou uma localização mudem, o ecrã acompanha.
+   O parceiro só ouve os avisos — os dados dele continuam a vir da função
+   partner_me, que não expõe nada dos outros parceiros nem dos clientes. */
+let rtCh = null, rtT = null, liveT = null, rtOn = false;
+function setLive(on){
+  rtOn = on;
+  document.querySelectorAll('.rtdot').forEach(e => e.classList.toggle('on', on));
+}
+function bump(fast){            // junta várias mudanças seguidas num só pedido
+  clearTimeout(rtT); rtT = setTimeout(() => refreshAll(false, true), fast ? 350 : 1200);
+}
+function subscribeLive(){
+  if (!sb || typeof sb.channel !== 'function') return;   // sem tempo real, fica o intervalo de 30s
+  try { if (rtCh) sb.removeChannel(rtCh); } catch (e) {}
+  const isMgr = who && who.role === 'manager';
+  const ch = sb.channel('bytuk-' + (isMgr ? 'manager' : 'partner') + '-' + Date.now(), { config: { presence: { key: '' } } });
+  // avisos da BY TUK: chegam aos dois lados
+  ch.on('postgres_changes', { event: '*', schema: 'public', table: 'announcements' }, () => bump(true));
+  if (isMgr) {
+    ch.on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, p => {
+      const n = p.new || {};
+      if (p.eventType === 'INSERT') toast(`Nova reserva ${n.code || ''} · ${n.service || ''}`.trim());
+      bump(true);
+    });
+    ch.on('postgres_changes', { event: '*', schema: 'public', table: 'drivers' }, p => {
+      const o = p.old || {}, n = p.new || {};
+      if (p.eventType === 'INSERT') toast('Nova inscrição de motorista à espera de aprovação.');
+      else if (o.online === false && n.online === true) toast(`${n.name || 'Motorista'} ficou online.`);
+      bump(true);
+    });
+    ch.on('postgres_changes', { event: '*', schema: 'public', table: 'driver_locations' }, p => moveDriver(p.new));
+    ch.on('postgres_changes', { event: '*', schema: 'public', table: 'reviews' }, () => bump(false));
+  }
+  ch.subscribe(st => {
+    setLive(st === 'SUBSCRIBED');
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(liveT); liveT = setTimeout(subscribeLive, 4000); }
+  });
+  rtCh = ch;
+}
+const _subLive = subscribeLive;
+subscribeLive = function(){ try { _subLive(); } catch (e) { setLive(false); } };
+/* o pino do motorista desliza no mapa sem recarregar nada */
+function moveDriver(loc){
+  if (!loc || !loc.driver_id) return;
+  const d = ((data.live || {}).drivers || []).find(x => x.id === loc.driver_id);
+  if (d) { d.lat = loc.lat; d.lng = loc.lng; d.heading = loc.heading; d.updated_at = loc.updated_at; }
+  if (typeof glideMarker === 'function') glideMarker(loc.driver_id, loc.lat, loc.lng);
+  else bump(false);
+}
+addEventListener('online', () => { if (who) { subscribeLive(); refreshAll(); } });
+addEventListener('offline', () => setLive(false));
+
+
+/* =================== ESTRUTURA (abas) =================== */
+const ICONS = {"home": "<rect x=\"3.6\" y=\"3.6\" width=\"7\" height=\"7\" rx=\"1.8\"/><rect x=\"13.4\" y=\"3.6\" width=\"7\" height=\"7\" rx=\"1.8\"/><rect x=\"3.6\" y=\"13.4\" width=\"7\" height=\"7\" rx=\"1.8\"/><rect x=\"13.4\" y=\"13.4\" width=\"7\" height=\"7\" rx=\"1.8\"/>", "drivers": "<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><circle cx=\"12\" cy=\"12\" r=\"2.4\"/><path d=\"M12 14.4v6.4M9.7 11.3 3.6 9.7M14.3 11.3l6.1-1.6\"/>", "clients": "<circle cx=\"9\" cy=\"8.4\" r=\"3.4\"/><path d=\"M2.8 19.8a6.3 6.3 0 0 1 12.4 0\"/><path d=\"M15.6 5.2a3.4 3.4 0 0 1 0 6.4M21.2 19.8a6.3 6.3 0 0 0-4.1-5.9\"/>", "partners": "<path d=\"M4.6 20.4V7.2L12 3.6l7.4 3.6v13.2M2.8 20.4h18.4M9.6 20.4v-4.8h4.8v4.8M8.4 8.8h.01M12 8.8h.01M15.6 8.8h.01M8.4 12.2h.01M12 12.2h.01M15.6 12.2h.01\"/>", "list": "<path d=\"M8.8 6.4h11.6M8.8 12h11.6M8.8 17.6h11.6M4 6.4h.01M4 12h.01M4 17.6h.01\" />", "link": "<path d=\"M10.2 13.8a4.4 4.4 0 0 0 6.6.5l2.6-2.6a4.4 4.4 0 0 0-6.2-6.2l-1.5 1.5\"/><path d=\"M13.8 10.2a4.4 4.4 0 0 0-6.6-.5l-2.6 2.6a4.4 4.4 0 0 0 6.2 6.2l1.5-1.5\"/>", "live": "<circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2\"/>", "more": "<circle cx=\"12\" cy=\"12\" r=\"8.8\"/><path d=\"M8 12h.01M12 12h.01M16 12h.01\" stroke-width=\"2.4\"/>", "bell": "<path d=\"M6 16.4v-5.8a6 6 0 0 1 12 0v5.8l1.6 1.9H4.4z\"/><path d=\"M10 20.6a2.1 2.1 0 0 0 4 0\"/>"};
+const ICONSF = {"home": "<rect x=\"3.2\" y=\"3.2\" width=\"7.8\" height=\"7.8\" rx=\"2\"/><rect x=\"13\" y=\"3.2\" width=\"7.8\" height=\"7.8\" rx=\"2\"/><rect x=\"3.2\" y=\"13\" width=\"7.8\" height=\"7.8\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7.8\" height=\"7.8\" rx=\"2\"/>", "drivers": "<circle cx=\"12\" cy=\"12\" r=\"8.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><circle cx=\"12\" cy=\"12\" r=\"3.3\"/><path d=\"M12 14.4v6.4M9.7 11.3 3.6 9.7M14.3 11.3l6.1-1.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\"/>", "clients": "<circle cx=\"9\" cy=\"8.2\" r=\"3.8\"/><path d=\"M2.2 19.6A6.9 6.9 0 0 1 15.8 19.6c0 .5-.4.9-.9.9H3.1a.9.9 0 0 1-.9-.9Z\"/><path d=\"M15.4 4.5a3.8 3.8 0 0 1 0 7.4M21.6 19.8a6.9 6.9 0 0 0-4.4-6.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\"/>", "partners": "<path fill-rule=\"evenodd\" d=\"M11.6 3a.9.9 0 0 1 .8 0l7.3 3.5c.3.2.5.5.5.8v12.4h.9a.75.75 0 0 1 0 1.5H2.9a.75.75 0 0 1 0-1.5h.9V7.3c0-.3.2-.6.5-.8ZM9.6 15.2v4.5h4.8v-4.5ZM7.6 8a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm3.6 0a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm3.6 0a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm-7.2 3.5a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm3.6 0a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Zm3.6 0a.9.9 0 1 0 1.6 0 .9.9 0 0 0-1.6 0Z\"/>", "list": "", "link": "", "live": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\"/>", "more": "<path fill-rule=\"evenodd\" d=\"M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8ZM7 12a1.1 1.1 0 1 0 2.2 0A1.1 1.1 0 0 0 7 12Zm3.9 0a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 0 0-2.2 0Zm3.9 0a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 0 0-2.2 0Z\"/>", "bell": "<path d=\"M12 3.9a6.4 6.4 0 0 0-6.4 6.4v5.9l-1.7 2a.7.7 0 0 0 .5 1.1h15.2a.7.7 0 0 0 .5-1.1l-1.7-2v-5.9A6.4 6.4 0 0 0 12 3.9ZM9.6 20.2a2.5 2.5 0 0 0 4.8 0Z\"/>"};
+function buildShell(){
+  TABS = who.role === 'manager'
+    ? [{ k: 'home', n: 'Painel', t: () => greet(), s: 'Toda a operação BY TUK, em tempo real.' },
+       { k: 'live', n: 'Ao vivo', t: () => 'Ao vivo', s: 'Motoristas no mapa e viagens a decorrer agora.' },
+       { k: 'drivers', n: 'Motoristas', t: () => 'Motoristas', s: 'Aprovar, editar palavra-passe, remover e faturação.' },
+       { k: 'partners', n: 'Parceiros', t: () => 'Parceiros', s: 'Comércios com link próprio e o que faturaram.' },
+       { k: 'more', n: 'Mais', t: () => 'Mais', s: 'Reservas, clientes, avisos e avaliações.' }]
+    : [{ k: 'home', n: 'Painel', t: () => greet(), s: 'As viagens e a comissão que o seu QR BY TUK gerou.' },
+       { k: 'live', n: 'Ao vivo', t: () => 'Ao vivo', s: 'Os seus clientes em passeio, em tempo real.' },
+       { k: 'list', n: 'Pedidos', t: () => 'Pedidos', s: 'Os pedidos feitos através do seu link.' },
+       { k: 'link', n: 'O meu link', t: () => 'O seu link', s: 'Partilhe com os seus clientes e ganhe com cada reserva.' }];
+  if ($('sideRole')) $('sideRole').textContent = who.role === 'manager' ? 'Manager' : 'Parceiro';
+  const bar = $('tabbar');
+  bar.querySelectorAll('.tab').forEach(t => t.remove());
+  bar.style.gridTemplateColumns = `repeat(${TABS.length},1fr)`;
+  TABS.forEach((t, i) => bar.insertAdjacentHTML('beforeend', `<button class="tab" role="tab" data-i="${i}"><svg class="sf${ICONSF[t.k] ? ' sf-o' : ''}" viewBox="0 0 24 24">${ICONS[t.k]}</svg>${ICONSF[t.k] ? `<svg class="sf sf-f" viewBox="0 0 24 24">${ICONSF[t.k]}</svg>` : ''}<span>${t.n}</span>${t.k === 'drivers' ? '<b class="tb hidden" id="tbPending">0</b>' : ''}</button>`));
+  $('main').innerHTML = TABS.map(t => `<section class="panel" id="p_${t.k}">${t.k === 'live' ? `<div class="card mapcard"><div class="lm-wrap"><div id="liveMap"></div><button class="lm-open" onclick="liveFull(true)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ecrã inteiro</button></div><div class="map-lg"><span><i style="background:#2ee68a;box-shadow:0 0 8px #2ee68a"></i>Em serviço</span><span><i style="background:#9cb9de"></i>Livre</span><span><i style="background:#4b5d78"></i>Offline</span><span><i style="background:#f5b23c"></i>Pedido à espera</span><span><i style="background:#fff;border:2px solid #19b86a"></i>Recolha</span></div></div><div id="liveKpi" style="margin-top:10px"></div><div id="liveBusy" style="margin-top:10px"></div><div id="liveChanges"></div><div id="liveList" style="margin-top:10px"></div><div id="liveSched" style="margin-top:10px"></div>` : ''}${t.k === 'home' ? '' : ''}</section>`).join('');
+  if (lfull) liveFull(false); if (lmap) { try { lmap.remove(); } catch (e) {} } lmap = null; lmk = {}; lmapBusy = false; lfit = false;
+  initBar(); active = -1; go(0, true);
+}
+function greet(){ const h = new Date().getHours(), f = ((who && who.name) || '').split(' ')[0]; return `${h < 6 ? 'Boa noite' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite'}${f ? ', ' + f : ''}!`; }
+
+/* =================== DADOS =================== */
+let seenTrips = null;
+async function refreshAll(manual, fromLive){
+  if (!who) return;
+  if (fromLive && (document.hidden || $('sheet').classList.contains('open'))) return;
+  const full = manual || fromLive || tickN++ % 3 === 0;
+  try {
+    if (who.role === 'manager') {
+      const fast = ['mgr_overview', 'mgr_live', 'mgr_drivers', 'mgr_health'], slow = ['mgr_clients', 'mgr_partners', 'mgr_bookings', 'mgr_insights', 'mgr_announcements'];
+      const names = full ? fast.concat(slow) : fast, t0 = performance.now();
+      const res = await Promise.all(names.map(f => sb.rpc(f).then(r => { if (f === 'mgr_health') r.__ms = Math.round(performance.now() - t0); return r; })));
+      const hRes = res[names.indexOf('mgr_health')]; if (hRes) { pingMs.push(hRes.__ms); pingMs = pingMs.slice(-20); }
+      const bad = res.find(r => r.error); if (bad) throw bad.error;
+      const K = { mgr_health: 'h', mgr_overview: 'o', mgr_live: 'live', mgr_drivers: 'd', mgr_clients: 'c', mgr_partners: 'p', mgr_bookings: 'b', mgr_insights: 'ins', mgr_announcements: 'ann' };
+      names.forEach((f, i) => data[K[f]] = res[i].data || (f === 'mgr_overview' || f === 'mgr_live' || f === 'mgr_insights' || f === 'mgr_health' ? {} : []));
+      if (data.h && data.h.server_now) SRV_OFF = Date.parse(data.h.server_now) - Date.now();
+      checkAlerts();
+      const codes = ((data.live || {}).trips || []).filter(t => t.status === 'pending');
+      if (seenTrips) { const nw = codes.find(t => !seenTrips.has(t.code)); if (nw) toast(`Nova reserva ${nw.code} · ${nw.service}`); }
+      seenTrips = new Set(((data.live || {}).trips || []).map(t => t.code));
+    } else {
+      const [r, a] = await Promise.all([sb.rpc('partner_me'), full ? sb.rpc('active_announcements', { p_audience: 'partners' }) : Promise.resolve(null)]);
+      if (r.error) throw r.error; data.me = r.data; if (a && !a.error) data.ann = a.data || [];
+      const pl = await sb.rpc('partner_live'); if (!pl.error && pl.data) data.pl = pl.data;
+    }
+    banner(null); renderAll();
+    if (manual) toast('Dados atualizados.');
+  } catch (e) {
+    if (/forbidden/.test(e && e.message)) { await sb.auth.signOut(); return; }
+    banner(navigator.onLine === false ? 'Sem internet. A mostrar os últimos dados.' : 'Não foi possível atualizar. A tentar de novo…');
+  }
+}
+function banner(msg){ $('banners').innerHTML = msg ? `<div class="banner">⚠︎ ${esc(msg)}</div>` : ''; }
+function renderAll(){ if (who.role === 'manager') { mHome(); mLive(); mDrivers(); mPartners(); mMore(); } else { pHome(); pLive(); pOrders(); pLink(); } }
+
+const STATUS = { pending: ['À procura', 'wait'], accepted: ['Aceite', 'ok'], on_way: ['A caminho', 'ok'], arrived: ['No local', 'ok'], in_progress: ['Em viagem', 'ok'], done: ['Concluída', 'ink'], cancelled: ['Cancelada', 'no'] };
+const st = s => `<span class="pill ${(STATUS[s] || ['', ''])[1]}">${(STATUS[s] || [s])[0]}</span>`;
+/* ---------- gráficos (SVG) ---------- */
+const CH = {};
+function smooth(pts, base){
+  if (pts.length < 2) return pts.length ? `M${pts[0][0]},${pts[0][1]}` : '';
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`; const c = y => Math.min(base, y).toFixed(1);
+  for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = .17;
+    d += ` C${(p1[0] + (p2[0] - p0[0]) * t).toFixed(1)},${c(p1[1] + (p2[1] - p0[1]) * t)} ${(p2[0] - (p3[0] - p1[0]) * t).toFixed(1)},${c(p2[1] - (p3[1] - p1[1]) * t)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; }
+  return d;
+}
+function areaChart(id, rows, labelFn, tipFn){
+  const W = 340, H = 150, px = 8, pt = 18, pb = 22, n = rows.length, max = Math.max(1, ...rows.map(r => +r.v)), base = H - pb;
+  const X = i => px + (W - 2 * px) * (n === 1 ? .5 : i / (n - 1)), Y = v => pt + (base - pt) * (1 - v / max);
+  const pts = rows.map((r, i) => [X(i), Y(+r.v)]), line = smooth(pts, base);
+  const step = n <= 8 ? 1 : Math.ceil(n / 6);
+  CH[id] = { rows, pts, W, tipFn };
+  const lp = pts[n - 1] || [0, 0];
+  return `<div class="ac" data-ch="${id}"><div class="ac-tip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs><linearGradient id="g_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC400" stop-opacity=".32"/><stop offset="1" stop-color="#7CC400" stop-opacity="0"/></linearGradient></defs>
+    ${[0, .5, 1].map(f => `<line class="gl" x1="${px}" x2="${W - px}" y1="${pt + (base - pt) * f}" y2="${pt + (base - pt) * f}"/>`).join('')}
+    <path class="ar" d="${line} L${lp[0].toFixed(1)},${base} L${pts[0] ? pts[0][0].toFixed(1) : 0},${base} Z" fill="url(#g_${id})"/>
+    <path class="ln" d="${line}"/>
+    <circle cx="${lp[0]}" cy="${lp[1]}" r="4.5" fill="#fff" stroke="#5C9A00" stroke-width="2.5"/>
+    <g class="cur"><line class="cl" x1="0" x2="0" y1="${pt - 6}" y2="${base}" stroke="#0B0C0E" stroke-width="1" stroke-dasharray="3 3"/><circle class="cd" r="5" fill="#0B0C0E" stroke="#fff" stroke-width="2"/></g>
+    ${rows.map((r, i) => i % step === 0 || i === n - 1 ? `<text class="xl" x="${X(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${labelFn(r)}</text>` : '').join('')}
+  </svg></div>`;
+}
+function chHover(e){
+  const el = e.target.closest && e.target.closest('.ac'); document.querySelectorAll('.ac.hov').forEach(x => x !== el && x.classList.remove('hov'));
+  if (!el) return; const c = CH[el.dataset.ch]; if (!c || !c.pts.length) return;
+  const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.W; let bi = 0, bd = 1e9;
+  c.pts.forEach((p, i) => { const d = Math.abs(p[0] - x); if (d < bd) { bd = d; bi = i; } });
+  const p = c.pts[bi]; el.classList.add('hov');
+  el.querySelector('.cl').setAttribute('x1', p[0]); el.querySelector('.cl').setAttribute('x2', p[0]);
+  el.querySelector('.cd').setAttribute('cx', p[0]); el.querySelector('.cd').setAttribute('cy', p[1]);
+  const tip = el.querySelector('.ac-tip'); tip.textContent = c.tipFn(c.rows[bi]); tip.style.left = Math.max(40, Math.min(r.width - 40, p[0] / c.W * r.width)) + 'px';
+}
+document.addEventListener('pointermove', chHover); document.addEventListener('pointerdown', chHover);
+function donut(parts, center, sub){
+  const tot = parts.reduce((a, p) => a + p.n, 0), R = 42, C = 2 * Math.PI * R; let off = 0;
+  const segs = parts.filter(p => p.n).map(p => { const l = p.n / tot * C, g = `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${p.color}" stroke-width="14" stroke-dasharray="${Math.max(l - 2.5, .6).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`; off += l; return g; }).join('');
+  return `<div class="donut"><svg viewBox="0 0 120 120"><circle r="${R}" cx="60" cy="60" fill="none" stroke="#EEF1EC" stroke-width="14"/><g transform="rotate(-90 60 60)">${segs}</g>
+    <text x="60" y="62" text-anchor="middle" class="dn">${center}</text><text x="60" y="76" text-anchor="middle" class="ds">${sub}</text></svg>
+    <div class="lg">${parts.map(p => `<div><i style="background:${p.color}"></i><span>${p.label}</span><b>${p.n}</b></div>`).join('')}</div></div>`;
+}
+const starStr = n => '★'.repeat(Math.round(n || 0)) + '☆'.repeat(5 - Math.round(n || 0));
+const dayLbl = r => new Date(r.d + 'T12:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '');
+const wkLbl = r => new Date(r.d + 'T12:00').toLocaleDateString('pt-PT', { weekday: 'short' }).slice(0, 3).toUpperCase();
+function noticesHTML(list){ return (list || []).map(a => `<div class="notice"><span class="n-ico i"><svg viewBox="0 0 24 24">${ICONS.bell}</svg></span><div><b>${esc(a.title)}</b>${a.body ? `<p>${esc(a.body)}</p>` : ''}</div></div>`).join(''); }
+
+/* ----- MANAGER ----- */
+let range = 7;
+function mHome(){
+  const o = data.o || {}, ins = data.ins || {}, gross = +o.gross || 0, comm = gross * COMMISSION;
+  const d30 = ins.days30 || (o.days || []).map(x => ({ d: x.d, v: x.v, n: 0 })), rows = d30.slice(-range);
+  const sum = a => a.reduce((x, r) => x + (+r.v || 0), 0), cur = sum(rows), prev = sum(d30.slice(-2 * range, -range));
+  const delta = prev > 0 ? Math.round((cur - prev) / prev * 100) : null;
+  const bs = ins.by_status || {}, act = (bs.accepted || 0) + (bs.on_way || 0) + (bs.arrived || 0) + (bs.in_progress || 0), totB = Object.values(bs).reduce((a, b) => a + b, 0);
+  const hrs = ins.by_hour || [], hmax = Math.max(1, ...hrs), src = ins.by_source || { direct: 0, partner: 0 }, stot = (src.direct + src.partner) || 1;
+  const top = ins.top_services || [], tmax = Math.max(1, ...top.map(t => t.n)), stars = ins.stars || [0, 0, 0, 0, 0], sN = Math.max(1, ...stars);
+  const dOn = +o.drivers_online || 0, dAll = Math.max(1, +o.drivers || 0), pct = Math.round(dOn / dAll * 100), C = 2 * Math.PI * 50;
+  setHTML('p_home', `${healthStrip()}
+    <div class="spot"><div><span class="tag"><i></i>${o.bookings_active || 0} viagens em curso · ${dOn} motoristas online</span>
+      <h3>Um dia <em>${(+o.gross_today || 0) > 0 ? 'em movimento' : 'pronto a arrancar'}</em> em Lisboa</h3>
+      <p>Hoje já faturou ${eur(o.gross_today)}. Este mês vai em ${eur(o.gross_month)}${o.drivers_pending ? ` e há ${o.drivers_pending} motorista(s) por aprovar` : ''}.</p>
+      <div class="acts2"><button class="btn btn-neon btn-sm" onclick="goKey('live')">Ver ao vivo</button><button class="btn btn-line btn-sm" onclick="goKey('drivers')">Motoristas</button></div></div>
+      <div class="ring" role="img" aria-label="${pct}% dos motoristas online"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8FF5C"/><stop offset="1" stop-color="#9BD000"/></linearGradient></defs><circle class="rb" cx="60" cy="60" r="50"/><circle class="rf" cx="60" cy="60" r="50" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}"/></svg><div><b>${pct}%</b><small>online</small></div></div></div>
+    <div class="kpis k4">
+      <div class="kpi hl"><span class="label">Faturação total</span><b>${eur(gross)}</b><small>viagens concluídas</small></div>
+      <div class="kpi"><span class="label">Comissão BY TUK</span><b>${eur(comm)}</b><small>20% do bruto</small></div>
+      <div class="kpi"><span class="label">Este mês</span><b>${eur(o.gross_month)}</b><small>Hoje ${eur(o.gross_today)}</small></div>
+      <div class="kpi"><span class="label">Pago a motoristas</span><b>${eur(gross - comm)}</b><small>líquido 80%</small></div>
+    </div>
+    <div class="card" style="margin-top:10px"><div class="row between"><div><span class="label">Faturação · ${range} dias</span>
+        <p class="num" style="font:700 26px var(--display);color:var(--ink);margin-top:4px">${eur(cur)} ${delta === null ? '' : `<span class="delta ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}%</span>`}</p></div>
+        <div class="seg2"><button class="${range === 7 ? 'on' : ''}" onclick="range=7;mHome()">7 dias</button><button class="${range === 30 ? 'on' : ''}" onclick="range=30;mHome()">30 dias</button></div></div>
+      ${areaChart('rev', rows, range === 7 ? wkLbl : dayLbl, r => `${dayLbl(r)} · ${eur(r.v)}${r.n ? ' · ' + r.n + ' reservas' : ''}`)}</div>
+    <div class="g2">
+      <div class="card"><span class="label">Reservas por estado</span>${donut([{ n: bs.done || 0, label: 'Concluídas', color: '#0B0C0E' }, { n: act, label: 'Em curso', color: '#7CC400' }, { n: bs.pending || 0, label: 'À procura', color: '#F59E0B' }, { n: bs.cancelled || 0, label: 'Canceladas', color: '#D9DDD6' }], totB, 'RESERVAS')}</div>
+      <div class="card"><span class="label">De onde vêm as reservas</span>
+        <div class="split"><i style="width:${src.direct / stot * 100}%;background:#0B0C0E"></i><i style="width:${src.partner / stot * 100}%;background:#7CC400"></i></div>
+        <div class="lg" style="margin-top:12px"><div><i style="background:#0B0C0E"></i><span>Site direto</span><b>${src.direct}</b></div><div><i style="background:#7CC400"></i><span>Links de parceiros</span><b>${src.partner}</b></div></div>
+        <div class="row between" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span class="small muted">Valor médio por viagem</span><b class="num" style="font-size:17px;color:var(--ink)">${eur(ins.avg_ticket)}</b></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><span class="label">Horas mais procuradas</span><div class="hours">${Array.from({ length: 24 }, (_, h) => `<i class="${hrs[h] && hrs[h] === hmax ? 'pk' : ''}" style="height:${Math.max(4, (hrs[h] || 0) / hmax * 100)}%" title="${h}h · ${hrs[h] || 0}"></i>`).join('')}</div><div class="hours-x"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div></div>
+      <div class="card"><div class="row between"><span class="label">Avaliações dos clientes</span><button class="xs green" style="font-weight:600" onclick="moreTab='reviews';mMore();goKey('more')">ver todas ›</button></div>
+        <div class="row" style="margin-top:10px;gap:14px"><div><p class="num" style="font:700 34px var(--display);color:var(--ink);line-height:1">${ins.rating ? (+ins.rating).toFixed(1) : '—'}</p><p class="st5" style="font-size:13px;margin-top:4px">${starStr(ins.rating)}</p><p class="xs muted">${ins.reviews_n || 0} avaliações</p></div>
+          <div style="flex:1;display:grid;gap:5px">${[5, 4, 3, 2, 1].map(n => `<div class="stars-row"><span>${n}</span><div class="trk"><i style="width:${stars[n - 1] / sN * 100}%"></i></div></div>`).join('')}</div></div></div>
+    </div>
+    <div class="card" style="margin-top:10px"><span class="label">Tours mais vendidos</span>${top.length ? `<div class="hb">${top.map(t => `<div class="r"><div class="t"><span class="trunc">${esc(t.service)}</span><b>${t.n} · ${eur(t.v)}</b></div><div class="trk"><i style="width:${t.n / tmax * 100}%"></i></div></div>`).join('')}</div>` : '<p class="empty">Ainda sem reservas.</p>'}</div>
+    <div class="kpis" style="margin-top:10px">
+      <div class="kpi act" onclick="goKey('drivers')"><span class="label">Motoristas</span><b>${o.drivers || 0}</b><small><span class="dot on" style="display:inline-block"></span> ${o.drivers_online || 0} online</small></div>
+      <div class="kpi act" onclick="mFilter='pending';goKey('drivers')" style="${o.drivers_pending ? 'border-color:rgba(183,121,31,.4);background:var(--amber-bg)' : ''}"><span class="label">Por aprovar</span><b>${o.drivers_pending || 0}</b><small>novas inscrições</small></div>
+      <div class="kpi act" onclick="moreTab='clients';mMore();goKey('more')"><span class="label">Clientes</span><b>${o.clients || 0}</b><small>com conta</small></div>
+      <div class="kpi act" onclick="goKey('partners')"><span class="label">Parceiros</span><b>${o.partners || 0}</b><small>ativos</small></div>
+      <div class="kpi act" onclick="goKey('live')"><span class="label">Em curso agora</span><b>${o.bookings_active || 0}</b><small>${o.bookings_total || 0} reservas no total</small></div>
+      <div class="kpi act" onclick="moreTab='notices';mMore();goKey('more')"><span class="label">Avisos ativos</span><b>${(data.ann || []).filter(a => a.live).length}</b><small>para motoristas e clientes</small></div>
+    </div>`);
+  const tb = $('tbPending'); if (tb) { tb.textContent = o.drivers_pending || 0; tb.classList.toggle('hidden', !o.drivers_pending); }
+}
+/* ----- AO VIVO: mapa BY TUK com todos os tuks e serviços em tempo real ----- */
+let lmap = null, lmapBusy = false, lmk = {}, lfit = false, lsel = null, lfull = false;
+function ensureMap(){
+  const el = $('liveMap'); if (lmap || lmapBusy || !el || !window.BTMap || !window.maplibregl) return;
+  lmapBusy = true;
+  BTMap.create(el, { center: [-9.1394, 38.7139], zoom: 13 }).then(m => {
+    lmapBusy = false;
+    if (!document.body.contains(el)) { try { m.remove(); } catch (e) {} return; }
+    lmap = m; lfit = false; lmap._btLines = {};
+    lmap.on('rotate', () => Object.keys(lmk).forEach(k => { if (k[0] === 'd') BTMap.heading(lmk[k], lmk[k]._hd, lmap); }));
+    lmap.on('dragstart', e => { if (e.originalEvent && lsel) { lsel = null; drawLive(); } });
+    drawLive();
+  }).catch(() => { lmapBusy = false; });
+}
+const agoTxt = iso => { if (!iso) return ''; const s = Math.max(0, Math.round((srvNow() - Date.parse(iso)) / 1000)); return s < 60 ? `há ${s} s` : `há ${Math.round(s / 60)} min`; };
+function tripClock(j){
+  if (!j) return '';
+  if (j.status === 'in_progress' && j.started_at) {
+    const end = Date.parse(j.started_at) + (j.duration_min || 60) * 60e3, left = Math.round((end - srvNow()) / 60e3);
+    return left >= 0 ? `termina em ${left} min` : `+${-left} min além do previsto`;
+  }
+  if (j.status === 'arrived') return 'no ponto de recolha';
+  if (j.status === 'on_way') return 'a caminho do cliente';
+  if (j.status === 'accepted') return j.is_scheduled && j.scheduled_at ? 'agendada ' + new Date(j.scheduled_at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : 'aceite';
+  return '';
+}
+/* o que o mapa deve mostrar: manager vê todos os tuks; parceiro vê só os tuks dos seus clientes */
+function liveWant(){
+  const want = {}, lines = {};
+  if (who && who.role === 'manager') {
+    const lv = data.live || {}, drv = lv.drivers || [], trips = lv.trips || [];
+    drv.forEach(d => {
+      if (!(d.lat && d.lng)) return;
+      const j = d.job, cls = j ? '' : d.online ? 'free' : 'off';
+      want['d' + d.id] = { kind: 'd', id: d.id, ll: [+d.lng, +d.lat], cls, label: esc(initials(d.name)), hd: d.speed == null || d.speed > .5 ? d.heading : null,
+        pop: `<b>${esc(d.name)}</b><br>${j ? `${(STATUS[j.status] || [j.status])[0]} · ${esc(j.service)}<br>${esc(tripClock(j))}${j.client_name ? ' · ' + esc(j.client_name.split(' ')[0]) : ''}` : d.online ? 'Livre · online' : 'Offline'}<br><span style="opacity:.65">GPS ${agoTxt(d.updated_at)}</span>` };
+      if (j && j.pickup_lat && j.pickup_lng && ['accepted', 'on_way', 'arrived'].includes(j.status)) {
+        want['p' + j.code] = { kind: 'p', ll: [+j.pickup_lng, +j.pickup_lat], pop: `<b>${esc(j.code)}</b> · recolha<br>${esc(j.pickup || '')}` };
+        lines['ln-' + j.code] = [[+d.lng, +d.lat], [+j.pickup_lng, +j.pickup_lat]];
+      }
+    });
+    trips.filter(t => t.status === 'pending' && t.pickup_lat && t.pickup_lng).forEach(t => want['t' + t.code] = { kind: 't', ll: [+t.pickup_lng, +t.pickup_lat],
+      pop: `<b>${esc(t.code)}</b> · à espera de motorista<br>${esc(t.service)}<br>${esc(t.pickup || '')}` });
+  } else {
+    ((data.pl || {}).trips || []).forEach(t => {
+      if (t.lat && t.lng) want['d' + t.code] = { kind: 'd', id: t.code, ll: [+t.lng, +t.lat], cls: '', label: 'BT', hd: t.heading,
+        pop: `<b>${esc(t.client_first || 'Cliente')}</b> · ${esc(t.service)}<br>${(STATUS[t.status] || [t.status])[0]}${t.driver ? ' · ' + esc(t.driver) : ''}<br>${esc(tripClock(t))}` };
+      if (t.pickup_lat && t.pickup_lng && ['pending', 'accepted', 'on_way', 'arrived'].includes(t.status)) {
+        want['p' + t.code] = { kind: t.status === 'pending' ? 't' : 'p', ll: [+t.pickup_lng, +t.pickup_lat], pop: `<b>${esc(t.client_first || 'Cliente')}</b> · recolha<br>${esc(t.pickup || '')}` };
+        if (t.lat && t.lng && t.status !== 'pending') lines['ln-' + t.code] = [[+t.lng, +t.lat], [+t.pickup_lng, +t.pickup_lat]];
+      }
+    });
+  }
+  return { want, lines };
+}
+function drawLive(){
+  if (!lmap) return;
+  const { want, lines } = liveWant();
+  Object.keys(lmk).forEach(k => { if (!want[k]) { lmk[k].remove(); delete lmk[k]; } });
+  Object.keys(want).forEach(k => {
+    const w = want[k]; let m = lmk[k];
+    if (!m) {
+      const el = w.kind === 'd' ? BTMap.tuk(w.label, w.cls) : w.kind === 't' ? BTMap.pin('<i class="btm-dot" style="background:#3a2600;box-shadow:none"></i>', 'amber') : BTMap.pin('<i class="btm-dot"></i>');
+      if (w.kind === 'd') el.addEventListener('click', ev => { ev.stopPropagation(); liveFocus(w.id, true); });
+      m = lmk[k] = new maplibregl.Marker({ element: el, anchor: w.kind === 'd' ? 'center' : 'bottom-left', offset: w.kind === 'd' ? [0, 0] : [-4, 4] })
+        .setLngLat(w.ll).setPopup(new maplibregl.Popup({ offset: 22, closeButton: false, maxWidth: '250px' })).addTo(lmap);
+      m._cls = w.cls;
+    } else {
+      BTMap.glide(m, w.ll, 900);
+      if (w.kind === 'd' && m._cls !== w.cls) { m.getElement().classList.remove('free', 'off'); if (w.cls) m.getElement().classList.add(w.cls); m._cls = w.cls; }
+    }
+    m.getPopup().setHTML(w.pop);
+    if (w.kind === 'd') { m._hd = w.hd; BTMap.heading(m, w.hd, lmap); m.getElement().classList.toggle('sel', lsel === w.id); }
+  });
+  Object.keys(lmap._btLines).forEach(id => { if (!lines[id]) { BTMap.removeLine(lmap, id); delete lmap._btLines[id]; } });
+  Object.keys(lines).forEach(id => { BTMap.line(lmap, id, lines[id], { color: BTMap.C.g, width: 3.5, opacity: .75, dash: [1.4, 1.4] }); lmap._btLines[id] = 1; });
+  const all = Object.values(want).map(w => w.ll);
+  if (lsel && lmk['d' + lsel]) lmap.easeTo({ center: lmk['d' + lsel].getLngLat(), duration: 800 });
+  else if (!lfit && all.length) { lfit = true; BTMap.fit(lmap, all, lfull ? { top: 90, bottom: 60, left: innerWidth > 900 ? 400 : 40, right: 60 } : 50, 15); }
+  liveFullList();
+}
+function liveFocus(id, fromMap){
+  lsel = lsel === id && fromMap ? null : id;
+  const m = lmk['d' + id];
+  if (lsel && m && lmap) { lmap.flyTo({ center: m.getLngLat(), zoom: Math.max(lmap.getZoom(), 15.5), duration: 900 }); if (!m.getPopup().isOpen()) m.togglePopup(); }
+  else if (!lsel && m && m.getPopup().isOpen()) m.togglePopup();
+  if (!lsel) return drawLive();
+  if (!m) toast('Este tuk ainda não enviou a localização.');
+  drawLive();
+}
+function mLive(){
+  if (!who || who.role !== 'manager') return;
+  const lv = data.live || {}, drv = lv.drivers || [], trips = lv.trips || [], pend = trips.filter(t => t.status === 'pending'), run = trips.filter(t => t.status !== 'pending');
+  setHTML('liveKpi', `<div class="kpis k4"><div class="kpi"><span class="label">Online</span><b>${drv.filter(d => d.online).length}</b><small><span class="livebadge"><i></i>ao vivo</span></small></div>
+    <div class="kpi"><span class="label">Em viagem</span><b>${run.length}</b><small>a decorrer</small></div>
+    <div class="kpi" style="${pend.length ? 'border-color:rgba(183,121,31,.4);background:var(--amber-bg)' : ''}"><span class="label">À espera</span><b>${pend.length}</b><small>sem motorista</small></div>
+    <div class="kpi"><span class="label">No mapa</span><b>${drv.filter(d => d.lat).length}</b><small>com GPS ativo</small></div></div>`);
+  setHTML('liveList', `<div class="card" style="padding:4px 18px">${trips.length ? trips.map(b => `<div class="li${b.driver_id ? ' lm-go' : ''}" ${b.driver_id ? `onclick="liveFocus('${b.driver_id}')"` : ''}><span class="grow"><span class="row" style="gap:8px"><span class="mono xs muted">${esc(b.code)}</span>${st(b.status)}</span>
+      <span class="h3 trunc" style="display:block;margin-top:4px">${esc(b.service)}</span>
+      <span class="xs muted trunc" style="display:block">${esc(b.pickup || '')}${b.driver ? ' · ' + sfi('wheel','sf-in') + esc(b.driver) : ''}${b.partner ? ' · ' + sfi('building','sf-in') + esc(b.partner) : ''}${tripClock(b) ? ' · ' + esc(tripClock(b)) : ''}</span></span><span class="amt">${eur(b.price)}</span></div>`).join('') : '<p class="empty">Sem viagens a decorrer neste momento.</p>'}</div>`);
+  mLiveExtra(lv);
+  if (TABS[active] && TABS[active].k === 'live') ensureMap();
+  drawLive();
+}
+/* parceiro: os seus clientes em passeio */
+let plT = null;
+async function pLoadLive(){
+  if (!who || who.role !== 'partner') return;
+  const r = await sb.rpc('partner_live');
+  if (!r.error && r.data) { data.pl = r.data; if (r.data.server_now) SRV_OFF = Date.parse(r.data.server_now) - Date.now(); pLive(); }
+}
+function pLive(){
+  const tr = (data.pl || {}).trips || [], run = tr.filter(t => t.status !== 'pending');
+  setHTML('liveKpi', `<div class="kpis k4"><div class="kpi"><span class="label">Em passeio</span><b>${tr.filter(t => t.status === 'in_progress').length}</b><small><span class="livebadge"><i></i>ao vivo</span></small></div>
+    <div class="kpi"><span class="label">A caminho</span><b>${tr.filter(t => ['accepted', 'on_way', 'arrived'].includes(t.status)).length}</b><small>tuk atribuído</small></div>
+    <div class="kpi"><span class="label">À espera</span><b>${tr.filter(t => t.status === 'pending').length}</b><small>de motorista</small></div>
+    <div class="kpi"><span class="label">No mapa</span><b>${tr.filter(t => t.lat).length}</b><small>tuks visíveis</small></div></div>`);
+  setHTML('liveList', `<div class="card" style="padding:4px 18px">${tr.length ? tr.map(t => `<div class="li${t.lat ? ' lm-go' : ''}" ${t.lat ? `onclick="liveFocus('${esc(t.code)}')"` : ''}><span class="grow"><span class="row" style="gap:8px"><span class="mono xs muted">${esc(t.code)}</span>${st(t.status)}</span>
+      <span class="h3 trunc" style="display:block;margin-top:4px">${esc(t.service)}</span>
+      <span class="xs muted trunc" style="display:block">${esc(t.client_first || '')}${t.pax ? ' · ' + t.pax + ' pax' : ''}${t.driver ? ' · ' + esc(t.driver) : ''}${tripClock(t) ? ' · ' + esc(tripClock(t)) : ''}</span></span></div>`).join('')
+      : '<p class="empty">Nenhum cliente seu em passeio neste momento. Quando um cliente reservar pelo seu link, aparece aqui ao vivo.</p>'}</div>`);
+  if (TABS[active] && TABS[active].k === 'live') ensureMap();
+  drawLive();
+}
+/* ecrã inteiro: o mesmo mapa por cima de tudo, com a lista dos serviços ao lado */
+function liveFull(on){
+  const el = $('liveMap'); if (!el) return;
+  let o = $('lmFull');
+  if (!o) {
+    document.body.insertAdjacentHTML('beforeend', `<div class="lm-full hidden" id="lmFull"><div class="lm-slot" id="lmSlot"></div>
+      <div class="lm-panel" id="lmPanel"><div class="lm-head"><div><b>BY TUK · Ao vivo</b><span class="lm-clock" id="lmClock"></span></div><button class="lm-x" onclick="liveFull(false)" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="lm-k" id="lmK"></div><div class="lm-list" id="lmList"></div></div></div>`);
+    o = $('lmFull');
+  }
+  lfull = !!on;
+  if (on) { $('lmSlot').appendChild(el); o.classList.remove('hidden'); document.documentElement.classList.add('lm-on'); }
+  else { o.classList.add('hidden'); document.documentElement.classList.remove('lm-on'); const w = document.querySelector('.lm-wrap'); if (w && el.parentNode !== w) w.insertBefore(el, w.firstChild); }
+  lfit = false;
+  if (lmap) setTimeout(() => { lmap.resize(); drawLive(); }, 60);
+  liveFullList();
+}
+function liveFullList(){
+  if (!lfull) return;
+  $('lmClock').textContent = ' · ' + new Date(srvNow()).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  let rows = [], k = '';
+  if (who.role === 'manager') {
+    const lv = data.live || {}, drv = lv.drivers || [], trips = lv.trips || [];
+    k = `<span><b>${drv.filter(d => d.online).length}</b> online</span><span><b>${trips.filter(t => t.status !== 'pending').length}</b> em serviço</span><span class="${trips.some(t => t.status === 'pending') ? 'warn' : ''}"><b>${trips.filter(t => t.status === 'pending').length}</b> à espera</span>`;
+    rows = trips.map(t => ({ id: t.driver_id, code: t.code, status: t.status, title: t.service, sub: [t.driver, t.client_name && t.client_name.split(' ')[0], tripClock(t)].filter(Boolean).join(' · '), on: !!(t.driver_id && lmk['d' + t.driver_id]) }));
+    drv.filter(d => !d.job && d.online).forEach(d => rows.push({ id: d.id, code: '', status: 'free', title: d.name, sub: d.lat ? 'Livre · GPS ' + agoTxt(d.updated_at) : 'Livre · sem GPS', on: !!lmk['d' + d.id] }));
+  } else {
+    const tr = (data.pl || {}).trips || [];
+    k = `<span><b>${tr.filter(t => t.status === 'in_progress').length}</b> em passeio</span><span><b>${tr.filter(t => t.status !== 'pending' && t.status !== 'in_progress').length}</b> a caminho</span>`;
+    rows = tr.map(t => ({ id: t.code, code: t.code, status: t.status, title: t.service, sub: [t.client_first, t.driver, tripClock(t)].filter(Boolean).join(' · '), on: !!lmk['d' + t.code] }));
+  }
+  $('lmK').innerHTML = k;
+  $('lmList').innerHTML = rows.length ? rows.map(r => `<button class="lm-row${lsel && lsel === r.id ? ' sel' : ''}" ${r.on ? `onclick="liveFocus('${esc(r.id)}')"` : 'disabled'}><span class="lm-dot ${r.status}"></span><span class="lm-t"><b>${esc(r.title || '')}</b><small>${r.code ? esc(r.code) + ' · ' : ''}${esc((STATUS[r.status] || [r.status === 'free' ? '' : r.status])[0])}${r.sub ? (r.status === 'free' ? '' : ' · ') + esc(r.sub) : ''}</small></span></button>`).join('')
+    : '<p class="lm-empty">Sem serviços a decorrer neste momento.</p>';
+}
+setInterval(() => { if (lfull) liveFullList(); }, 1000);
+/* o tuk desliza até à nova posição (tempo real) */
+function glideMarker(id, lat, lng){
+  const m = lmk['d' + id];
+  if (!m || !lmap || !isFinite(lat) || !isFinite(lng)) { bump(false); return; }
+  BTMap.glide(m, [+lng, +lat], 900);
+  const d = ((data.live || {}).drivers || []).find(x => x.id === id);
+  if (d) { m._hd = d.speed == null || d.speed > .5 ? d.heading : null; BTMap.heading(m, m._hd, lmap); }
+  if (lsel === id) lmap.easeTo({ center: [+lng, +lat], duration: 800 });
+}
+let mFilter = 'all', mQuery = '';
+function mDrivers(){
+  const all = data.d || [], q = mQuery.toLowerCase();
+  const counts = { all: all.filter(d => !d.removed).length, pending: all.filter(d => !d.approved && !d.removed).length, online: all.filter(d => d.online && !d.removed).length, removed: all.filter(d => d.removed).length };
+  const list = all.filter(d => (mFilter === 'all' ? !d.removed : mFilter === 'pending' ? !d.approved && !d.removed : mFilter === 'online' ? d.online && !d.removed : d.removed)
+    && (!q || [d.name, d.email, d.phone, d.plate].join(' ').toLowerCase().includes(q)));
+  const keep = document.activeElement && document.activeElement.id === 'dq';
+  $('p_drivers').innerHTML = `
+    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input class="field" id="dq" placeholder="Procurar nome, email, telefone ou matrícula" value="${esc(mQuery)}" oninput="mQuery=this.value;mDrivers()"></div>
+    <div class="subtabs">${[['all', 'Todos'], ['pending', 'Por aprovar'], ['online', 'Online'], ['removed', 'Removidos']].map(([k, n]) => `<button class="${mFilter === k ? 'on' : ''}" onclick="mFilter='${k}';mDrivers()">${n} <i>${counts[k]}</i></button>`).join('')}</div>
+    ${list.length ? list.map(dCard).join('') : `<div class="card empty">${mFilter === 'pending' ? 'Sem inscrições por aprovar.' : 'Nenhum motorista encontrado.'}</div>`}`;
+  if (keep) { const f = $('dq'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+}
+function dCard(d){
+  const g = +d.gross || 0;
+  const state = d.removed ? '<span class="pill no">Removido</span>' : !d.approved ? '<span class="pill wait">Por aprovar</span>' : `<span class="pill ok"><span class="dot ${d.online ? 'on' : ''}"></span>${d.online ? 'Online' : 'Offline'}</span>`;
+  return `<div class="card dcard">
+    <button class="person" onclick="dSheet('${d.id}')"><span class="av">${d.photo_url ? `<img src="${esc(d.photo_url)}" alt="">` : esc(initials(d.name))}</span>
+      <span style="flex:1;min-width:0"><span class="h3 trunc" style="display:block">${esc(d.name)}</span><span class="xs muted trunc" style="display:block">${esc(d.email)}</span></span>${state}</button>
+    <div class="dstats"><div><span class=\"label\">Viagens</span><b>${d.trips_done || 0}</b></div><div><span class="label">Bruto</span><b>${eur(g)}</b></div>
+      <div><span class="label">Comissão</span><b>${eur(g * COMMISSION)}</b></div><div><span class="label">Líquido</span><b class="green">${eur(g * (1 - COMMISSION))}</b></div></div>
+    <div class="acts">
+      ${!d.approved && !d.removed ? `<button class="btn btn-neon btn-sm" onclick="approve('${d.id}',true)">Aprovar inscrição</button>` : ''}
+      ${!d.removed ? `<button class="btn btn-line btn-sm" onclick="pwSheet('${d.id}')">Nova palavra-passe</button>` : ''}
+      ${d.removed ? `<button class="btn btn-line btn-sm" onclick="removeDrv('${d.id}',false)">Reativar</button>` : `<button class="btn btn-red btn-sm" onclick="removeDrv('${d.id}',true)">Remover</button>`}
+      ${d.approved && !d.removed ? `<button class="btn btn-ghost btn-sm" onclick="approve('${d.id}',false)">Suspender</button>` : ''}
+    </div></div>`;
+}
+function dSheet(id){
+  const d = (data.d || []).find(x => x.id === id); if (!d) return; const g = +d.gross || 0;
+  openSheet(`<div class="row" style="gap:14px"><span class="av" style="width:58px;height:58px;border-radius:18px;font-size:18px">${d.photo_url ? `<img src="${esc(d.photo_url)}" alt="">` : esc(initials(d.name))}</span>
+      <div style="min-width:0"><p class="h2 trunc">${esc(d.name)}</p><p class="xs muted">${d.removed ? 'Removido' : d.approved ? 'Aprovado' : 'Por aprovar'} · ★ ${(+d.rating || 5).toFixed(1)}</p></div></div>
+    <div class="card" style="margin-top:16px;padding:6px 16px">
+      <div class="kv"><span>Email</span><span><a href="mailto:${esc(d.email)}" class="green">${esc(d.email)}</a></span></div>
+      <div class="kv"><span>Palavra-passe</span><span class="muted">Protegida (encriptada) · <button class="green" style="font-weight:600" onclick="pwSheet('${d.id}')">definir nova</button></span></div>
+      <div class="kv"><span>Telemóvel</span><span>${d.phone ? `<a href="tel:${esc(d.phone)}" class="green">${esc(d.phone)}</a>` : '—'}</span></div>
+      <div class="kv"><span>Matrícula</span><span class="mono">${esc(d.plate || '—')}</span></div>
+      <div class="kv"><span>Veículo</span><span>${esc(d.vehicle || '—')}</span></div>
+      <div class="kv"><span>Idiomas</span><span>${esc((d.langs || []).join(' · '))}</span></div>
+      <div class="kv"><span>Inscrito em</span><span>${fmtDate(d.created_at)}</span></div>
+      <div class="kv"><span>Última entrada</span><span>${fmtDate(d.last_sign_in_at)}</span></div>
+    </div>
+    <p class="label" style="margin:18px 2px 8px">Faturação</p>
+    <div class="kpis"><div class="kpi"><span class="label">Bruto</span><b>${eur(g)}</b><small>${d.trips_done || 0} viagens</small></div>
+      <div class="kpi"><span class="label">Comissão 20%</span><b>${eur(g * COMMISSION)}</b><small>BY TUK</small></div>
+      <div class="kpi hl"><span class="label">Líquido 80%</span><b>${eur(g * (1 - COMMISSION))}</b><small>para o motorista</small></div>
+      <div class="kpi"><span class="label">Em curso</span><b>${d.trips_active || 0}</b><small>viagens agora</small></div></div>
+    <div class="grid2" style="margin-top:16px">${!d.approved && !d.removed ? `<button class="btn btn-neon" onclick="approve('${d.id}',true);closeSheet()">Aprovar</button>` : `<button class="btn btn-line" onclick="pwSheet('${d.id}')">Nova palavra-passe</button>`}
+      ${d.removed ? `<button class="btn btn-line" onclick="removeDrv('${d.id}',false);closeSheet()">Reativar</button>` : `<button class="btn btn-red" onclick="removeDrv('${d.id}',true)">Remover</button>`}</div>
+    <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeSheet()">Fechar</button>`);
+}
+function pwSheet(id){
+  const d = (data.d || []).find(x => x.id === id); if (!d) return;
+  openSheet(`<p class="h2">Nova palavra-passe</p><p class="small muted" style="margin-top:6px">${esc(d.name)} · ${esc(d.email)}</p>
+    <div class="tip" style="margin-top:14px"><span>ℹ︎</span><span>Por segurança, as palavras-passe ficam encriptadas e ninguém as consegue ver. Pode definir uma nova: o motorista sai da sessão em todos os telemóveis e tem de entrar com esta.</span></div>
+    <form onsubmit="setPw(event,'${d.id}')" style="display:grid;gap:12px;margin-top:14px">
+      <label class="fl"><span class="label">Nova palavra-passe</span><div class="row" style="gap:8px"><input class="field" id="npw" type="text" autocomplete="off" minlength="8" placeholder="Mínimo 8 caracteres"><button type="button" class="btn btn-line btn-sm" style="height:50px" onclick="$('npw').value=genPw()">Gerar</button></div></label>
+      <p class="err" id="npwErr"></p>
+      <button class="btn btn-ink btn-block" id="npwBtn">Guardar nova palavra-passe</button>
+      <button type="button" class="btn btn-ghost btn-block" onclick="closeSheet()">Cancelar</button></form>`);
+}
+const genPw = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(10)); r.forEach(x => s += a[x % a.length]); return s; };
+async function setPw(e, id){
+  e.preventDefault(); const pw = $('npw').value.trim();
+  if (pw.length < 8) { $('npwErr').textContent = 'Mínimo 8 caracteres.'; $('npwErr').classList.add('show'); return; }
+  const b = $('npwBtn'); b.disabled = true; b.classList.add('busy');
+  const { error } = await sb.rpc('mgr_set_driver_password', { p_driver: id, p_password: pw });
+  b.disabled = false; b.classList.remove('busy');
+  if (error) { $('npwErr').textContent = tr(error); $('npwErr').classList.add('show'); return; }
+  try { await navigator.clipboard.writeText(pw); } catch (x) {}
+  closeSheet(); toast('Palavra-passe alterada e copiada. Envie-a ao motorista.');
+}
+async function approve(id, ok){
+  const { error } = await sb.rpc('mgr_approve_driver', { p_driver: id, p_ok: ok });
+  if (error) return toast(tr(error), true);
+  toast(ok ? 'Motorista aprovado. Já pode receber pedidos.' : 'Motorista suspenso. Deixa de receber pedidos.'); refreshAll();
+}
+let rmArm = '';
+async function removeDrv(id, rm){
+  if (rm && rmArm !== id) { rmArm = id; toast('Toque de novo em Remover para confirmar.'); setTimeout(() => { if (rmArm === id) rmArm = ''; }, 4000); return; }
+  rmArm = '';
+  const { error } = await sb.rpc('mgr_remove_driver', { p_driver: id, p_remove: rm });
+  if (error) return toast(tr(error), true);
+  closeSheet(); toast(rm ? 'Motorista removido: sessão terminada e acesso bloqueado. O histórico de faturação fica guardado.' : 'Motorista reativado.'); refreshAll();
+}
+let cQuery = '', moreTab = 'bookings';
+function mMore(){
+  const keep = document.activeElement && document.activeElement.id === 'cq';
+  const ann = data.ann || [], ins = data.ins || {}, tabs = [['system', 'Sistema', ((data.h || {}).alerts || []).length], ['bookings', 'Reservas', (data.b || []).length], ['clients', 'Clientes', (data.c || []).length], ['notices', 'Avisos', ann.filter(a => a.live).length], ['reviews', 'Avaliações', ins.reviews_n || 0]];
+  let body = '';
+  if (moreTab === 'system') body = systemHTML();
+  else if (moreTab === 'bookings') body = `<div class="card" style="padding:4px 18px">${(data.b || []).length ? data.b.map(b => `<div class="li">
+      <span class="grow"><span class="row" style="gap:8px"><span class="mono xs muted">${esc(b.code)}</span>${st(b.status)}</span>
+        <span class="h3 trunc" style="display:block;margin-top:4px">${esc(b.service)}</span>
+        <span class="xs muted trunc" style="display:block">${b.is_scheduled ? '<b class="schip">' + sfi('calendar','sf-in') + fmtDate(b.scheduled_at) + '</b> · ' : fmtDate(b.created_at) + ' · '}${esc(b.client_name || '')}${b.driver ? ' · ' + sfi('wheel','sf-in') + esc(b.driver) : ''}${b.partner ? ' · ' + sfi('building','sf-in') + esc(b.partner) : ''}${b.change_request && b.change_request.status === 'pending' ? ' · <b style="color:var(--amber)">alteração pedida</b>' : ''}</span></span>
+      <span class="amt">${eur(b.price)}</span></div>`).join('') : '<p class="empty">Ainda sem reservas.</p>'}</div>`;
+  else if (moreTab === 'clients') { const q = cQuery.toLowerCase(), list = (data.c || []).filter(c => !q || [c.name, c.email, c.phone].join(' ').toLowerCase().includes(q));
+    body = `<div class="kpis"><div class="kpi"><span class="label">Clientes com conta</span><b>${(data.c || []).length}</b></div>
+      <div class="kpi"><span class="label">Gasto total</span><b>${eur((data.c || []).reduce((a, c) => a + (+c.spent || 0), 0))}</b></div></div>
+    <div class="search" style="margin-top:12px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input class="field" id="cq" placeholder="Procurar cliente" value="${esc(cQuery)}" oninput="cQuery=this.value;mMore()"></div>
+    <div class="card" style="padding:4px 18px">${list.length ? list.map(c => `<div class="li"><span class="av" style="width:40px;height:40px;border-radius:13px;font-size:13px">${esc(initials(c.name || c.email))}</span>
+      <span class="grow"><span class="h3 trunc" style="display:block">${esc(c.name || '—')}</span><span class="xs muted trunc" style="display:block">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</span></span>
+      <span style="text-align:right"><span class="amt">${eur(c.spent)}</span><span class="xs muted" style="display:block">${c.bookings} reservas</span></span></div>`).join('') : '<p class="empty">Ainda sem clientes com conta.</p>'}</div>
+    <p class="xs muted" style="margin:10px 4px">Só aparecem os clientes que criaram conta no pagamento.</p>`; }
+  else if (moreTab === 'notices') { const AUD = { all: 'Todos', drivers: 'Motoristas', clients: 'Clientes', partners: 'Parceiros' };
+    body = `<button class="btn btn-ink btn-block" onclick="newNotice()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Novo aviso</button>
+    <p class="xs muted" style="margin:10px 4px;line-height:1.5">Um aviso aparece no topo do app de quem escolher: motoristas, clientes do site ou parceiros.</p>
+    <div class="card" style="padding:4px 18px">${ann.length ? ann.map(a => `<div class="li"><span class="grow"><span class="row" style="gap:8px"><span class="pill ${a.live ? 'ok' : ''}">${a.live ? 'Ativo' : 'Terminado'}</span><span class="pill">${AUD[a.audience] || a.audience}</span></span>
+      <span class="h3" style="display:block;margin-top:5px">${esc(a.title)}</span>${a.body ? `<span class="xs muted" style="display:block">${esc(a.body)}</span>` : ''}
+      <span class="xs muted" style="display:block;margin-top:2px">${fmtDate(a.created_at)}${a.expires_at ? ' · até ' + fmtDate(a.expires_at) : ''}</span></span>
+      ${a.live ? `<button class="btn btn-line btn-sm" onclick="endNotice('${a.id}')">Terminar</button>` : ''}</div>`).join('') : '<p class="empty">Ainda sem avisos.</p>'}</div>`; }
+  else { const rv = ins.reviews || [];
+    body = `<div class="kpis"><div class="kpi hl"><span class="label">Nota média</span><b>${ins.rating ? (+ins.rating).toFixed(1) : '—'} ★</b><small>${ins.reviews_n || 0} avaliações</small></div>
+      <div class="kpi"><span class="label">5 estrelas</span><b>${(ins.stars || [])[4] || 0}</b><small>clientes muito satisfeitos</small></div></div>
+    <div class="card" style="padding:4px 18px;margin-top:10px">${rv.length ? rv.map(r => `<div class="li"><span class="grow"><span class="row between"><span class="st5">${starStr(r.stars)}</span><span class="xs muted">${fmtDate(r.created_at)}</span></span>
+      ${r.comment ? `<span style="display:block;margin-top:4px;color:var(--ink)">“${esc(r.comment)}”</span>` : ''}
+      <span class="xs muted trunc" style="display:block;margin-top:2px">${sfi('wheel','sf-in')}${esc(r.driver)} · ${esc(r.service)} · <span class="mono">${esc(r.code)}</span></span></span></div>`).join('') : '<p class="empty">Ainda sem avaliações. Os clientes avaliam o motorista no fim de cada viagem.</p>'}</div>`; }
+  setHTML('p_more', `<div class="subtabs">${tabs.map(([k, n, c]) => `<button class="${moreTab === k ? 'on' : ''}" onclick="moreTab='${k}';mMore()">${n} <i>${c}</i></button>`).join('')}</div>${body}`);
+  if (keep) { const f = $('cq'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
+}
+function newNotice(){
+  openSheet(`<p class="h2">Novo aviso</p><p class="small muted" style="margin-top:6px">Aparece no topo do app de quem escolher.</p>
+    <form onsubmit="saveNotice(event)" style="display:grid;gap:12px;margin-top:16px">
+      <label class="fl"><span class="label">Título</span><input class="field" id="an_t" maxlength="80" required placeholder="Ex.: Chuva forte esta tarde"></label>
+      <label class="fl"><span class="label">Mensagem (opcional)</span><textarea class="field" id="an_b" maxlength="400" placeholder="Ex.: Conduzam com cuidado na calçada molhada."></textarea></label>
+      <div class="grid2"><label class="fl"><span class="label">Para quem</span><select class="field" id="an_a"><option value="drivers">Motoristas</option><option value="clients">Clientes</option><option value="partners">Parceiros</option><option value="all">Todos</option></select></label>
+        <label class="fl"><span class="label">Durante</span><select class="field" id="an_h"><option value="24">24 horas</option><option value="72">3 dias</option><option value="168">7 dias</option><option value="0">Até eu terminar</option></select></label></div>
+      <p class="err" id="anErr"></p>
+      <button class="btn btn-ink btn-block" id="anBtn">Publicar aviso</button>
+      <button type="button" class="btn btn-ghost btn-block" onclick="closeSheet()">Cancelar</button></form>`);
+}
+async function saveNotice(e){
+  e.preventDefault(); const t = $('an_t').value.trim(); if (!t) return;
+  const b = $('anBtn'); b.disabled = true; b.classList.add('busy');
+  const { error } = await sb.rpc('mgr_announce', { p_title: t, p_body: $('an_b').value.trim(), p_audience: $('an_a').value, p_hours: +$('an_h').value });
+  b.disabled = false; b.classList.remove('busy');
+  if (error) { $('anErr').textContent = tr(error); $('anErr').classList.add('show'); return; }
+  closeSheet(); toast('Aviso publicado.'); refreshAll(true);
+}
+async function endNotice(id){ const { error } = await sb.rpc('mgr_end_announcement', { p_id: id }); if (error) return toast(tr(error), true); toast('Aviso terminado.'); refreshAll(true); }
+function mPartners(){
+  const list = data.p || [];
+  $('p_partners').innerHTML = `
+    <button class="btn btn-ink btn-block" onclick="newPartner()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Novo parceiro</button>
+    <div style="margin-top:12px">${list.length ? list.map(p => { const g = +p.gross || 0; return `<div class="card dcard">
+      <div class="person"><span class="av" style="background:var(--ink);color:var(--neon)">${esc(initials(p.name))}</span>
+        <span style="flex:1;min-width:0"><span class="h3 trunc" style="display:block">${esc(p.name)}</span><span class="xs muted trunc" style="display:block">${esc(p.email)} · <span class="mono">${esc(p.code)}</span></span></span>
+        ${p.active ? '<span class="pill ok">Ativo</span>' : '<span class="pill no">Suspenso</span>'}</div>
+      <div class="dstats"><div><span class="label">Viagens</span><b>${p.orders_done || 0}</b><small class="xs muted">${p.orders || 0} pedidos</small></div><div><span class="label">Faturado</span><b>${eur(g)}</b></div>
+        <div><span class="label">Comissão</span><b>${(+p.commission_pct || 0)}%</b></div><div><span class="label">A pagar</span><b class="green">${eur(p.commission != null ? p.commission : g * (+p.commission_pct || 0) / 100)}</b></div></div>
+      <div class="linkbox" style="margin-top:12px"><code>${esc(CLIENT_SITE)}?ref=${esc(p.code)}</code><button class="btn btn-line btn-sm" onclick="copy('${CLIENT_SITE}?ref=${esc(p.code)}')">Copiar</button></div>
+      <div class="acts"><button class="btn btn-line btn-sm" onclick="editPartner('${p.id}')">Editar</button>
+        <button class="btn ${p.active ? 'btn-red' : 'btn-neon'} btn-sm" onclick="togglePartner('${p.id}',${!p.active})">${p.active ? 'Suspender' : 'Reativar'}</button></div></div>`; }).join('') : '<div class="card empty" style="margin-top:0">Ainda sem parceiros. Crie o primeiro.</div>'}</div>`;
+}
+function newPartner(){
+  openSheet(`<p class="h2">Novo parceiro</p><p class="small muted" style="margin-top:6px">Hotel, loja ou agência. Recebe um link próprio para trazer clientes.</p>
+    <form onsubmit="savePartner(event)" style="display:grid;gap:12px;margin-top:16px">
+      <label class="fl"><span class="label">Nome do comércio</span><input class="field" id="np_name" required placeholder="Ex.: Hotel Avenida"></label>
+      <label class="fl"><span class="label">Email de acesso</span><input class="field" id="np_email" type="email" required placeholder="gestao@hotel.pt"></label>
+      <label class="fl"><span class="label">Palavra-passe</span><div class="row" style="gap:8px"><input class="field" id="np_pw" type="text" required minlength="8"><button type="button" class="btn btn-line btn-sm" style="height:50px" onclick="$('np_pw').value=genPw()">Gerar</button></div></label>
+      <div class="grid2"><label class="fl"><span class="label">Código do link</span><input class="field" id="np_code" required placeholder="HOTEL-AVENIDA" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')"></label>
+        <label class="fl"><span class="label">Comissão %</span><input class="field" id="np_pct" type="number" min="0" max="50" step="0.5" value="10"></label></div>
+      <p class="err" id="npErr"></p>
+      <button class="btn btn-ink btn-block" id="npBtn">Criar parceiro</button>
+      <button type="button" class="btn btn-ghost btn-block" onclick="closeSheet()">Cancelar</button></form>`);
+  $('np_pw').value = genPw();
+}
+async function savePartner(e){
+  e.preventDefault();
+  const name = $('np_name').value.trim(), email = $('np_email').value.trim(), pw = $('np_pw').value.trim(), code = $('np_code').value.trim(), pct = +$('np_pct').value || 0;
+  const err = m => { $('npErr').textContent = m; $('npErr').classList.add('show'); };
+  if (!name || !email || pw.length < 8 || code.length < 3) return err('Preencha todos os campos (código com 3+ letras/números, palavra-passe com 6+).');
+  const b = $('npBtn'); b.disabled = true; b.classList.add('busy');
+  const { error } = await sb.rpc('mgr_create_partner', { p_name: name, p_email: email, p_password: pw, p_code: code, p_pct: pct });
+  b.disabled = false; b.classList.remove('busy');
+  if (error) return err(tr(error));
+  try { await navigator.clipboard.writeText(`BY TUK Parceiros\nEmail: ${email}\nPalavra-passe: ${pw}\nLink: ${CLIENT_SITE}?ref=${code}`); } catch (x) {}
+  closeSheet(); toast('Parceiro criado. Dados de acesso copiados.'); refreshAll();
+}
+function editPartner(id){
+  const p = (data.p || []).find(x => x.id === id); if (!p) return;
+  openSheet(`<p class="h2">${esc(p.name)}</p><p class="small muted" style="margin-top:6px">${esc(p.email)} · <span class="mono">${esc(p.code)}</span></p>
+    <form onsubmit="updPartner(event,'${p.id}',${p.active})" style="display:grid;gap:12px;margin-top:16px">
+      <label class="fl"><span class="label">Comissão %</span><input class="field" id="ep_pct" type="number" min="0" max="50" step="0.5" value="${+p.commission_pct || 0}"></label>
+      <label class="fl"><span class="label">Nova palavra-passe (opcional)</span><div class="row" style="gap:8px"><input class="field" id="ep_pw" type="text" placeholder="Deixe vazio para manter"><button type="button" class="btn btn-line btn-sm" style="height:50px" onclick="$('ep_pw').value=genPw()">Gerar</button></div></label>
+      <p class="err" id="epErr"></p>
+      <button class="btn btn-ink btn-block" id="epBtn">Guardar</button>
+      <button type="button" class="btn btn-ghost btn-block" onclick="closeSheet()">Cancelar</button></form>`);
+}
+async function updPartner(e, id, act){
+  e.preventDefault(); const pw = $('ep_pw').value.trim();
+  if (pw && pw.length < 8) { $('epErr').textContent = 'Mínimo 8 caracteres.'; $('epErr').classList.add('show'); return; }
+  const { error } = await sb.rpc('mgr_update_partner', { p_id: id, p_active: act, p_pct: +$('ep_pct').value || 0, p_password: pw || null });
+  if (error) { $('epErr').textContent = tr(error); $('epErr').classList.add('show'); return; }
+  if (pw) { try { await navigator.clipboard.writeText(pw); } catch (x) {} }
+  closeSheet(); toast(pw ? 'Guardado. Nova palavra-passe copiada.' : 'Guardado.'); refreshAll();
+}
+async function togglePartner(id, act){
+  const p = (data.p || []).find(x => x.id === id); if (!p) return;
+  const { error } = await sb.rpc('mgr_update_partner', { p_id: id, p_active: act, p_pct: +p.commission_pct || 0, p_password: null });
+  if (error) return toast(tr(error), true);
+  toast(act ? 'Parceiro reativado.' : 'Parceiro suspenso: o link deixa de contar e o acesso fica bloqueado.'); refreshAll();
+}
+/* ----- PARCEIRO (só os seus números) ----- */
+function pHome(){
+  const m = data.me || {}, pct = +m.commission_pct || 0;
+  setHTML('p_home', `${noticesHTML(data.ann)}
+    <div class="kpis k4">
+      <div class="kpi hl"><span class="label">A sua comissão</span><b>${eur(m.commission)}</b><small>viagens realizadas</small></div>
+      <div class="kpi"><span class="label">Viagens realizadas</span><b>${m.orders_done || 0}</b><small>${m.orders || 0} pedidos pelo seu QR</small></div>
+      <div class="kpi"><span class="label">Este mês</span><b class="green">${eur(m.commission_month)}</b><small>${m.orders_month || 0} viagens</small></div>
+      <div class="kpi"><span class="label">A caminho</span><b>${eur(m.commission_expected)}</b><small>comissão de viagens por fazer</small></div>
+    </div>
+    <div class="card" style="margin-top:10px"><div class="row between"><span class="label">Comissão · últimos 6 meses</span><span class="pill ok">${pct}% por viagem</span></div>
+      ${areaChart('pm', m.months || [], r => new Date(r.m + '-01').toLocaleDateString('pt-PT', { month: 'short' }).replace('.', '').toUpperCase(), r => `${new Date(r.m + '-01').toLocaleDateString('pt-PT', { month: 'long' })} · ${eur(r.v)} · ${r.n || 0} viagens`)}</div>
+    <button class="card" style="margin-top:10px;width:100%;text-align:left;display:flex;align-items:center;gap:14px" onclick="goKey('link')">
+      <span class="ico"><svg viewBox="0 0 24 24">${ICONS.link}</svg></span><span style="flex:1;min-width:0"><span class="h3" style="display:block">O seu link BY TUK</span><span class="xs muted mono trunc" style="display:block">${esc(CLIENT_SITE)}?ref=${esc(m.code || '')}</span></span><span class="green" style="font-weight:700">›</span></button>`);
+}
+function pOrders(){
+  const r = (data.me && data.me.recent) || [];
+  $('p_list').innerHTML = `<div class="card" style="padding:4px 18px">${r.length ? r.map(b => `<div class="li">
+      <span class="grow"><span class="row" style="gap:8px"><span class="mono xs muted">${esc(b.code)}</span>${st(b.status)}</span>
+        <span class="h3 trunc" style="display:block;margin-top:4px">${esc(b.service)}</span><span class="xs muted">${fmtDate(b.created_at)}${b.pax ? ' · ' + b.pax + ' pax' : ''}</span></span>
+      <span style="text-align:right"><span class="amt${b.status === 'done' ? ' green' : ''}" style="display:block">${b.status === 'cancelled' ? '—' : '+' + eur(b.commission)}</span><span class="xs muted">${b.status === 'done' ? 'comissão' : b.status === 'cancelled' ? 'cancelada' : 'prevista'}</span></span></div>`).join('') : '<p class="empty">Ainda não há pedidos feitos pelo seu QR. Ponha-o à vista dos seus clientes.</p>'}</div>
+    <p class="xs muted" style="margin:10px 4px;line-height:1.5">Aqui vê a sua comissão por viagem. Só conta quando a viagem fica concluída; as canceladas não contam. Por privacidade, os dados dos clientes não são mostrados.</p>`;
+}
+function pLink(){
+  const code = (data.me && data.me.code) || '', url = `${CLIENT_SITE}?ref=${code}`;
+  let qrSvg = '';
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qrSvg = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); } catch (e) {}
+  $('p_link').innerHTML = `<div class="card">
+      <span class="label">O seu link</span>
+      <div class="linkbox" style="margin-top:10px"><code>${esc(url)}</code><button class="btn btn-neon btn-sm" onclick="copy('${esc(url)}')">Copiar</button></div>
+      <div class="qr">${qrSvg}</div>
+      <p class="xs muted" style="text-align:center">Código QR para pôr na receção, nos quartos ou no balcão.</p>
+      <div class="grid2" style="margin-top:14px"><button class="btn btn-ink" onclick="shareLink('${esc(url)}')">Partilhar</button><button class="btn btn-line" onclick="dlQR()">Guardar QR</button></div>
+    </div>
+    <div class="tip" style="margin-top:12px"><span>💡</span><span>Cada reserva feita por quem abre este link fica associada a si durante 30 dias e aparece no seu painel.</span></div>`;
+}
+async function shareLink(url){ try { if (navigator.share) await navigator.share({ title: 'BY TUK — Tuk Tuk em Lisboa', text: 'Reserve o seu tour de tuk tuk elétrico em Lisboa:', url }); else copy(url); } catch (e) {} }
+function dlQR(){
+  const svg = document.querySelector('.qr svg'); if (!svg) return;
+  const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `BYTUK-QR-${(data.me && data.me.code) || 'parceiro'}.svg`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function copy(t){ try { await navigator.clipboard.writeText(t); toast('Copiado.'); } catch (e) { prompt('Copie o link:', t); } }
+
+/* =================== SHEET / TOAST =================== */
+function openSheet(h){ $('sheetBody').innerHTML = h; $('sheet').classList.add('open'); document.body.classList.add('lock'); }
+function closeSheet(){ $('sheet').classList.remove('open'); document.body.classList.remove('lock'); }
+let tt; function toast(m, isErr){ $('toastMsg').textContent = m; $('toastIco').textContent = isErr ? '!' : '✓'; $('toast').classList.toggle('err', !!isErr); $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('show'), 3600); }
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* =================== TAB BAR + BOLHA (molas) =================== */
+let bar, light, tabs = [];
+const S = { a: 0, b: 0, va: 0, vb: 0, to: 0, drag: false, running: false };
+const centerOf = i => tabs[i].offsetLeft + tabs[i].offsetWidth / 2;
+function nearest(x){ let b = 0, d = 1e9; tabs.forEach((_, i) => { const dd = Math.abs(centerOf(i) - x); if (dd < d) { d = dd; b = i; } }); return b; }
+function render(){
+  const r = light.offsetHeight / 2, lo = Math.min(S.a, S.b), hi = Math.max(S.a, S.b);
+  light.style.left = (lo - r) + 'px'; light.style.width = (hi - lo + 2 * r) + 'px';
+  const mid = (S.a + S.b) / 2; $('bg').style.setProperty('--gx', ((bar.getBoundingClientRect().left + mid) / innerWidth * 100) + '%');
+  const n = nearest(mid); tabs.forEach((t, i) => t.classList.toggle('near', S.drag && i === n));
+  return Math.abs(S.va) + Math.abs(S.vb);
+}
+let last = 0;
+function loop(t){
+  const dt = Math.min((t - last) / 1000 || .016, .033); last = t;
+  const dir = Math.sign(S.to - (S.a + S.b) / 2) || 1, lead = S.drag ? [900, 60] : [260, 24], tail = S.drag ? [160, 22] : [115, 17];
+  const [ka, ca] = dir < 0 ? lead : tail, [kb, cb] = dir > 0 ? lead : tail;
+  S.va += (-ka * (S.a - S.to) - ca * S.va) * dt; S.vb += (-kb * (S.b - S.to) - cb * S.vb) * dt; S.a += S.va * dt; S.b += S.vb * dt;
+  const sp = render();
+  if (!S.drag && sp < 4 && Math.abs(S.a - S.to) < .3 && Math.abs(S.b - S.to) < .3) { S.a = S.b = S.to; S.va = S.vb = 0; render(); S.running = false; return; }
+  requestAnimationFrame(loop);
+}
+const kick = () => { if (!S.running) { S.running = true; last = performance.now(); requestAnimationFrame(loop); } };
+let ttl, down = null, suppress = false;
+function initBar(){
+  bar = $('tabbar'); light = $('light'); tabs = [...bar.querySelectorAll('.tab')];
+  tabs.forEach((t, i) => t.onclick = () => { if (!suppress) go(i); });
+  bar.onpointerdown = e => { down = { x: e.clientX }; if (e.target === $('grip')) startDrag(e); };
+  bar.onpointermove = e => { if (!down) return; if (!S.drag && Math.abs(e.clientX - down.x) > 7) startDrag(e);
+    if (S.drag) { const r = bar.getBoundingClientRect(); S.to = Math.max(centerOf(0), Math.min(centerOf(tabs.length - 1), e.clientX - r.left)); kick(); } };
+  bar.onpointerup = bar.onpointercancel = endDrag;
+  requestAnimationFrame(() => { S.a = S.b = S.to = centerOf(0); render(); });
+}
+function startDrag(e){ S.drag = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {} }
+function endDrag(){ if (S.drag) { S.drag = false; suppress = true; setTimeout(() => suppress = false, 0); go(nearest(S.to)); } down = null; }
+function go(i, instant){
+  i = Math.max(0, Math.min(tabs.length - 1, i)); const ch = i !== active; active = i;
+  tabs.forEach((t, k) => { t.classList.toggle('active', k === i); t.setAttribute('aria-selected', k === i); });
+  S.to = centerOf(i); if (instant) { S.a = S.b = S.to; render(); } else kick();
+  $('count').textContent = `${pad(i + 1)} / ${pad(tabs.length)}`;
+  const T = TABS[i];
+  if (ch) { const h = $('title'), s = $('subtitle'); h.classList.add('out'); s.classList.add('out'); clearTimeout(ttl);
+    ttl = setTimeout(() => { h.textContent = T.t(); s.textContent = T.s; h.classList.remove('out'); s.classList.remove('out'); }, instant ? 0 : 180); }
+  document.querySelectorAll('.panel').forEach((p, k) => p.classList.toggle('show', k === i));
+  if (who && who.role === 'manager' && TABS[i].k === 'drivers') mDrivers();
+  if (who && TABS[i].k === 'live') setTimeout(() => { ensureMap(); if (lmap) lmap.resize(); if (who.role === 'manager') mLive(); else pLoadLive(); }, 60);
+  if (who && who.role === 'partner') { clearInterval(plT); if (TABS[i].k === 'live') plT = setInterval(() => { if (!document.hidden) pLoadLive(); }, 8000); }
+}
+addEventListener('resize', () => { if (tabs.length) { S.a = S.b = S.to = centerOf(active); render(); } });
+
+/* =================== PWA + ARRANQUE =================== */
+try { if ('serviceWorker' in navigator && !window.__NATIVE__ && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (e) {}
+addEventListener('load', () => setTimeout(async () => {
+  $('splash').classList.add('done'); document.body.classList.remove('lock');
+  const { data: s } = await sb.auth.getSession(); if (!s || !s.session) showAuth();
+}, 1300));
+
+/* =================== v6 · monitorização, cronómetros, agenda =================== */
+let SRV_OFF = 0, pingMs = [], appPing = {}, lastAlertKey = '', busyTick = null;
+const srvNow = () => Date.now() + SRV_OFF;
+const clockTxt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
+const leftTxt = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''); };
+const hm = ts => new Date(ts).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+const APPS = [['Site do cliente', 'https://site-cliente-red.vercel.app/'], ['App do driver', 'https://app-motorista-green.vercel.app/'], ['Manager', location.origin + '/']];
+async function pingApps(){
+  for (const [n, u] of APPS) {
+    const t0 = performance.now();
+    try { await fetch(u + (u.includes('?') ? '&' : '?') + 'hc=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }); appPing[n] = { ok: true, ms: Math.round(performance.now() - t0) }; }
+    catch (e) { appPing[n] = { ok: false, ms: null }; }
+  }
+  if (moreTab === 'system' && TABS[active] && TABS[active].k === 'more') mMore();
+}
+setInterval(() => { if (!document.hidden && who && who.role === 'manager') pingApps(); }, 60000);
+setTimeout(() => { if (who && who.role === 'manager') pingApps(); }, 3000);
+
+function checkAlerts(){
+  const al = (data.h && data.h.alerts) || [], key = al.map(a => a.msg).join('|');
+  if (key && key !== lastAlertKey && al.some(a => a.lvl === 'red')) toast('⚠︎ ' + al.find(a => a.lvl === 'red').msg, true);
+  lastAlertKey = key;
+}
+function healthStrip(){
+  const h = data.h || {}, al = h.alerts || [], red = al.some(a => a.lvl === 'red'), avg = pingMs.length ? Math.round(pingMs.reduce((a, b) => a + b, 0) / pingMs.length) : null;
+  const tr = h.traffic || {}, c = h.counter || {};
+  return `<button class="card hstrip ${red ? 'bad' : al.length ? 'warn' : 'ok'}" onclick="moreTab='system';mMore();goKey('more')">
+    <span class="gi">${sfi(red ? 'shield' : 'pulse')}</span>
+    <span style="flex:1;min-width:0"><b>${red ? 'Atenção ao sistema' : al.length ? al.length + ' aviso' + (al.length > 1 ? 's' : '') + ' do sistema' : 'Sistema estável'}</b>
+      <span class="xs muted" style="display:block">${al.length ? esc(al[0].msg) : `${tr.rpm || 0} pedidos/min · resposta ${avg ? avg + ' ms' : '—'} · ciclo ${c.cur || 0}/600`}</span></span>
+    <span class="green" style="font-weight:600">›</span></button>`;
+}
+function spark(series){
+  const v = (series || []).map(x => +x.n || 0), max = Math.max(1, ...v), w = 300, hgt = 56;
+  if (!v.length) return '';
+  const pts = v.map((y, i) => [i / Math.max(1, v.length - 1) * w, hgt - 4 - y / max * (hgt - 10)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${hgt}" preserveAspectRatio="none"><path d="${d} L ${w} ${hgt} L 0 ${hgt} Z" fill="rgba(124,196,0,.14)"/><path d="${d}" fill="none" stroke="#5C9A00" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function systemHTML(){
+  const h = data.h || {};
+  if (!h.counter) return '<div class="card empty">A carregar o estado do sistema…</div>';
+  const c = h.counter, tr = h.traffic || {}, db = h.db || {}, sec = h.security || {}, ops = h.ops || {}, al = h.alerts || [];
+  const avg = pingMs.length ? Math.round(pingMs.reduce((a, b) => a + b, 0) / pingMs.length) : null, last = pingMs[pingMs.length - 1];
+  const connPct = db.max ? Math.round(db.connections / db.max * 100) : 0;
+  const SECN = { rate_limited: 'Pedidos travados pelo limite', ip_blocked: 'IPs bloqueados (tentativas falhadas)', bad_token: 'Códigos de reserva falsos', price_tamper: 'Tentativas de mudar preços', booking_cancelled: 'Reservas canceladas', change_requested: 'Pedidos de alteração', change_resolved: 'Alterações decididas' };
+  const KIND = { rate_limited: ['Limite', 'wait'], ip_blocked: ['Bloqueado', 'no'], bad_token: ['Código falso', 'wait'], price_tamper: ['Preço alterado', 'no'] };
+  const hours = tr.hours || [], hmax = Math.max(1, ...hours.map(x => x.calls));
+  return `
+  ${al.length ? `<div class="alerts">${al.map(a => `<div class="alert ${a.lvl}"><span>${a.lvl === 'red' ? '⛔' : '⚠︎'}</span>${esc(a.msg)}</div>`).join('')}</div>`
+    : `<div class="alert okk"><span>✓</span>Tudo a funcionar normalmente. Sem alertas.</div>`}
+  <div class="kpis k4" style="margin-top:10px">
+    <div class="kpi hl"><span class="label">Ciclo de 600 pedidos</span><b>${c.cur}<span class="of">/600</span></b>
+      <div class="cyc"><i style="width:${(c.cur / 600 * 100).toFixed(1)}%"></i></div><small>${c.cycles} ciclos completos${c.last_cycle_secs ? ' · último em ' + leftTxt(c.last_cycle_secs * 1000) : ''}</small></div>
+    <div class="kpi"><span class="label">Pedidos / minuto</span><b>${tr.rpm || 0}</b><small>${tr.calls_1h || 0} na última hora</small></div>
+    <div class="kpi"><span class="label">Tempo de resposta</span><b>${last != null ? last + '<span class="of"> ms</span>' : '—'}</b><small>média ${avg != null ? avg + ' ms' : '—'}</small></div>
+    <div class="kpi"><span class="label">Utilizadores ativos</span><b>${tr.users_5m || 0}</b><small>últimos 5 min</small></div>
+  </div>
+  <div class="card" style="margin-top:10px"><div class="row between"><span class="label">Tráfego · últimos 15 min</span><span class="xs muted">total ${(+c.total).toLocaleString('pt-PT')} pedidos</span></div>${spark(tr.series)}
+    <div class="hours" style="margin-top:12px">${hours.map(x => `<i style="height:${Math.max(4, x.calls / hmax * 100)}%;${x.blocked ? 'background:#F59E0B' : ''}" title="${new Date(x.h).getHours()}h · ${x.calls} pedidos${x.blocked ? ' · ' + x.blocked + ' travados' : ''}"></i>`).join('')}</div>
+    <div class="row between xs muted" style="margin-top:6px"><span>24 h atrás</span><span>agora</span></div></div>
+  <div class="g2">
+    <div class="card"><div class="row" style="gap:10px"><span class="gi sm"><svg class="sf" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 3.6v16.8h16.8"/><path d="m7.4 14.6 3.8-3.9 3 3 5.2-5.9"/></svg></span><span class="label">Base de dados</span></div>
+      <div class="kv"><span>Ligações</span><b>${db.connections}/${db.max} · ${connPct}%</b></div><div class="cyc"><i style="width:${connPct}%;${connPct > 70 ? 'background:var(--red)' : ''}"></i></div>
+      <div class="kv"><span>A trabalhar agora</span><b>${db.active}</b></div>
+      <div class="kv"><span>Cache em memória</span><b>${db.cache_hit != null ? db.cache_hit + '%' : '—'}</b></div>
+      <div class="kv"><span>Consulta mais longa</span><b>${db.longest_query_s} s</b></div>
+      <div class="kv"><span>Tamanho</span><b>${db.size_mb} MB · Postgres ${esc(db.version || '')}</b></div></div>
+    <div class="card"><div class="row" style="gap:10px"><span class="gi sm"><svg class="sf" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.4h3.8l2.2-5.2 4 10.2 2.2-5h5.8"/></svg></span><span class="label">Estado dos 3 apps</span></div>
+      ${APPS.map(([n]) => { const p = appPing[n]; return `<div class="kv"><span>${n}</span><b>${!p ? '…' : p.ok ? `<span class="dot on" style="display:inline-block"></span> online · ${p.ms} ms` : '<span style="color:var(--red)">sem resposta</span>'}</b></div>`; }).join('')}
+      <div class="kv"><span>Servidor (API)</span><b><span class="dot on" style="display:inline-block"></span> ${avg != null ? avg + ' ms' : 'online'}</b></div>
+      <p class="xs muted" style="margin-top:8px;line-height:1.5">Os sites estão em CDN global (Vercel) e a base de dados na Supabase: escalam e recuperam automaticamente. CPU e memória do servidor: painel da Supabase → Reports.</p></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="row" style="gap:10px"><span class="gi sm"><svg class="sf" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 16.2v-4.3a2 2 0 0 1 2-2h4.2l2.6-3.6h5.4a2 2 0 0 1 2 2v7.9M3.4 16.2h17.2M12.2 6.3v9.9"/><circle cx="7.2" cy="17.4" r="1.9"/><circle cx="17" cy="17.4" r="1.9"/></svg></span><span class="label">Operação agora</span></div>
+      <div class="kv"><span>Motoristas online</span><b>${ops.drivers_online}</b></div>
+      <div class="kv"><span>Em passeio</span><b>${ops.drivers_busy}</b></div>
+      <div class="kv"><span>Viagens a decorrer</span><b>${ops.trips_active}</b></div>
+      <div class="kv"><span>Clientes à espera (+5 min)</span><b style="${ops.waiting ? 'color:var(--amber)' : ''}">${ops.waiting}</b></div>
+      <div class="kv"><span>Agendadas próximas 24 h</span><b>${ops.scheduled_24h}</b></div>
+      <div class="kv"><span>Agendadas sem driver</span><b style="${ops.scheduled_pending ? 'color:var(--amber)' : ''}">${ops.scheduled_pending}</b></div>
+      <div class="kv"><span>Pedidos de alteração</span><b>${ops.changes}</b></div></div>
+    <div class="card"><div class="row" style="gap:10px"><span class="gi sm"><svg class="sf" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4 5 6v5.6c0 4.4 3 7.8 7 9 4-1.2 7-4.6 7-9V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg></span><span class="label">Segurança · 24 h</span></div>
+      ${['rate_limited', 'ip_blocked', 'bad_token', 'price_tamper'].map(k => `<div class="kv"><span>${SECN[k]}</span><b style="${(sec.last24h || {})[k] && k !== 'rate_limited' ? 'color:var(--red)' : ''}">${(sec.last24h || {})[k] || 0}</b></div>`).join('')}
+      <p class="xs muted" style="margin-top:8px;line-height:1.5">Cada IP tem um limite de pedidos por minuto. Quem tentar adivinhar códigos de reserva fica bloqueado 10 min. Os preços são sempre calculados no servidor.</p></div>
+  </div>
+  <div class="card" style="margin-top:10px;padding:4px 18px"><p class="label" style="padding-top:14px">Atividade suspeita recente</p>
+    ${(sec.events || []).length ? sec.events.map(e => `<div class="li"><span class="grow"><span class="row" style="gap:8px"><span class="pill ${(KIND[e.kind] || ['', ''])[1]}">${(KIND[e.kind] || [e.kind])[0]}</span><span class="mono xs muted">${esc(e.ip || '')}</span></span>
+      <span class="xs muted" style="display:block;margin-top:3px">${fmtDate(e.at)} · ${esc(e.fn || '')}${e.detail ? ' · ' + esc(e.detail) : ''}</span></span></div>`).join('') : '<p class="empty">Nada de suspeito. 👍</p>'}</div>
+  <div class="card" style="margin-top:10px;padding:4px 18px"><p class="label" style="padding-top:14px">Funções mais usadas · 24 h</p>
+    ${(tr.top || []).map(x => `<div class="kv"><span class="mono">${esc(x.fn)}</span><b>${x.calls}${x.blocked ? ` · <span style="color:var(--amber)">${x.blocked} travados</span>` : ''}${x.failed ? ` · <span style="color:var(--red)">${x.failed} falhados</span>` : ''}</b></div>`).join('') || '<p class="empty">Sem dados ainda.</p>'}</div>`;
+}
+
+function mLiveExtra(lv){
+  const drv = (lv.drivers || []).filter(d => d.state && d.state.busy);
+  setHTML('liveBusy', drv.length ? `<div class="card"><div class="row" style="gap:10px"><span class="gi sm"><svg class="sf" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.2" r="7.6"/><path d="M12 9.4v3.8l2.6 1.6M9.6 2.6h4.8M18.6 6.6l1.4-1.4"/></svg></span><span class="label">Motoristas em passeio · ${drv.length}</span></div>
+    ${drv.map(d => `<div class="mbusy" data-since="${Date.parse(d.state.busy_since)}" data-until="${Date.parse(d.state.busy_until)}">
+      <div class="row between"><b>${esc(d.name)}</b><span class="mono mb-clock">--:--</span></div>
+      <div class="cyc"><i></i></div><span class="xs muted mb-eta">—</span></div>`).join('')}</div>` : '');
+  const ch = lv.changes || [];
+  setHTML('liveChanges', ch.length ? `<div class="card" style="margin-top:10px;border-color:rgba(183,121,31,.35)"><div class="row" style="gap:10px"><span class="gi sm"><svg class="sf" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.4" rx="2.6"/><path d="M3.6 9.6h16.8M8 3v3.6M16 3v3.6"/></svg></span><span class="label">Pedidos de alteração · ${ch.length}</span></div>
+    ${ch.map(c => `<div class="li" style="flex-wrap:wrap"><span class="grow"><span class="row" style="gap:8px"><span class="mono xs muted">${esc(c.code)}</span><span class="pill wait">Alteração</span></span>
+      <span class="h3" style="display:block;margin-top:4px">${esc(c.service)} · ${esc(c.client_name || '')}</span>
+      <span class="xs muted" style="display:block">${fmtDate(c.from)} → <b style="color:var(--ink)">${fmtDate(c.to)}</b>${c.driver ? ' · ' + sfi('wheel','sf-in') + esc(c.driver) : ''}</span>${c.note ? `<span class="xs" style="display:block;margin-top:2px">“${esc(c.note)}”</span>` : ''}</span>
+      <span class="row" style="gap:6px"><button class="btn btn-line btn-sm" onclick="resolveChange('${esc(c.code)}',false)">Recusar</button><button class="btn btn-ink btn-sm" onclick="resolveChange('${esc(c.code)}',true)">Aprovar</button></span></div>`).join('')}</div>` : '');
+  const sc = lv.scheduled || [];
+  setHTML('liveSched', `<div class="card" style="padding:4px 18px"><div class="row" style="gap:10px;padding-top:14px"><span class="gi sm"><svg class="sf" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.4" rx="2.6"/><path d="M3.6 9.6h16.8M8 3v3.6M16 3v3.6"/></svg></span><span class="label">Reservas agendadas · ${sc.length}</span></div>
+    ${sc.length ? sc.map(b => `<div class="li"><span class="grow"><span class="row" style="gap:8px"><span class="mono xs muted">${esc(b.code)}</span>${st(b.status)}${b.change_request && b.change_request.status === 'pending' ? '<span class="pill wait">alteração</span>' : ''}</span>
+      <span class="h3 trunc" style="display:block;margin-top:4px">${esc(b.service)}</span>
+      <span class="xs muted trunc" style="display:block"><b class="schip">${sfi('calendar','sf-in')}${fmtDate(b.scheduled_at)}</b> · ${b.pax || 1} pax · ${esc(b.client_name || '')}${b.driver ? ' · ' + sfi('wheel','sf-in') + esc(b.driver) : ' · <b style="color:var(--amber)">sem driver</b>'}</span></span>
+      <span class="amt">${eur(b.price)}</span></div>`).join('') : '<p class="empty">Sem reservas para os próximos dias.</p>'}</div>`);
+  tickMgrBusy();
+}
+function tickMgrBusy(){
+  clearTimeout(busyTick);
+  const els = document.querySelectorAll('.mbusy'); if (!els.length) return;
+  const now = srvNow();
+  els.forEach(el => {
+    const s = +el.dataset.since, u = +el.dataset.until; if (!s || !u) return;
+    el.querySelector('.cyc i').style.width = (Math.min(1, Math.max(0, (now - s) / Math.max(60e3, u - s))) * 100).toFixed(1) + '%';
+    el.querySelector('.mb-clock').textContent = clockTxt(now - s);
+    el.querySelector('.mb-eta').textContent = u - now > 60e3 ? `livre por volta das ${hm(u)} · faltam ${leftTxt(u - now)}` : 'hora prevista atingida';
+  });
+  busyTick = setTimeout(tickMgrBusy, 1000);
+}
+async function resolveChange(code, ok){
+  const { data: r, error } = await sb.rpc('mgr_resolve_change', { p_code: code, p_ok: ok });
+  if (error) return toast(tr(error), true);
+  toast(r === 'approved' ? `Alteração de ${code} aprovada. O cliente e o driver já veem a nova hora.` : r === 'rejected' ? `Alteração de ${code} recusada.` : r === 'driver_busy' ? 'O driver já tem outro passeio a essa hora. Fale com o cliente ou troque o driver.' : 'Nada para decidir.', r === 'driver_busy');
+  refreshAll(true);
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+BY TUK Manager — app Android
+============================
+
+Este é o projeto Android completo do BY TUK Manager (versão v106, com o design branco).
+Para gerar o ficheiro .apk há duas formas:
+
+A) Pelo GitHub (sem instalar nada no Mac)
+   1. Crie um repositório privado no GitHub e carregue esta pasta toda (incluindo .github).
+   2. No separador "Actions", o trabalho "Construir APK do BY TUK Manager" corre sozinho (cerca de 5 minutos).
+   3. Abra o trabalho terminado e descarregue "BYTUK-Manager-APK". Dentro está o app-debug.apk.
+
+B) Com o Android Studio no Mac
+   1. Instale o Android Studio (developer.android.com/studio) e o Node.js (nodejs.org).
+   2. No Terminal, dentro desta pasta:  npm install  e depois  npx cap sync android
+   3. No Android Studio: File → Open → escolha a pasta "android" deste projeto.
+   4. Build → Build App Bundle(s) / APK(s) → Build APK(s).
+
+Instalar no telemóvel Android:
+   Envie o app-debug.apk para o telemóvel (email, WhatsApp, Google Drive), abra-o e
+   permita "Instalar apps desconhecidas" quando o Android pedir.

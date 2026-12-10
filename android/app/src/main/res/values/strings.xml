@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BY TUK Manager</string>
+    <string name="title_activity_main">BY TUK Manager</string>
+    <string name="package_name">pt.bytuk.manager</string>
+    <string name="custom_url_scheme">pt.bytuk.manager</string>
+</resources>
