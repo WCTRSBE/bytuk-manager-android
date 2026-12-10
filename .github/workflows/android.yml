@@ -9,13 +9,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - uses: android-actions/setup-android@v3
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Instalar Capacitor
         run: npm install --no-audit --no-fund && npx cap sync android
       - name: Compilar
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
           chmod +x android/gradlew
           cd android && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
