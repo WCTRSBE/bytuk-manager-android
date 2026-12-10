@@ -1,7 +1,10 @@
 name: Construir APK do BY TUK Manager
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -25,3 +28,10 @@ jobs:
         with:
           name: BYTUK-Manager-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Guardar APK no ramo apk
+        run: |
+          mkdir -p /tmp/apk && cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/apk/BYTUK-Manager.apk
+          git config user.name "BY TUK build" && git config user.email "actions@github.com"
+          git checkout --orphan apk && git rm -rq --cached . && git clean -fdxq -e node_modules
+          cp /tmp/apk/BYTUK-Manager.apk . && git add BYTUK-Manager.apk && git commit -qm "APK ${GITHUB_SHA::7}"
+          git push -f origin apk
