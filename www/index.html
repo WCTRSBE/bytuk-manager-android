@@ -461,6 +461,7 @@ body{background:transparent}
   .kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .sheet{padding-left:268px}
 }
+.lchip{position:relative;cursor:pointer}.lchip input{position:absolute;opacity:0;pointer-events:none}.lchip span{display:inline-grid;place-items:center;min-width:46px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#e3e6e9);font:600 13px var(--ftext);color:var(--muted,#6b7280);transition:.2s}.lchip input:checked+span{background:var(--ink,#0B0C0E);color:#fff;border-color:transparent}
 </style>
 <script>/* vidro leve em telemóveis Android mais fracos ou sem suporte */(function(){try{var n=navigator,m=n.deviceMemory||8,c=n.hardwareConcurrency||8,a=/Android/i.test(n.userAgent),s=window.CSS&&(CSS.supports('backdrop-filter','blur(1px)')||CSS.supports('-webkit-backdrop-filter','blur(1px)'));if((a&&(m<=3||c<=4))||!s)document.documentElement.classList.add('lite')}catch(e){}})();</script>
 </head>
@@ -548,7 +549,7 @@ const pad = n => String(n).padStart(2, '0');
 const eur = n => '€' + (Math.round((+n || 0) * 100) / 100).toLocaleString('pt-PT', { minimumFractionDigits: (+n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const initials = n => (n || '?').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const fmtDate = ts => ts ? new Date(ts).toLocaleString('pt-PT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
-const ERR = { forbidden: 'Sem permissão para esta área.', weak_password: 'Palavra-passe fraca: mínimo 8 caracteres.', email_exists: 'Já existe uma conta com este email.', code_exists: 'Este código de parceiro já existe.', 'Invalid login credentials': 'Email ou palavra-passe incorretos.' };
+const ERR = { forbidden: 'Sem permissão para esta área.', weak_password: 'Palavra-passe fraca: 8+ caracteres com maiúscula, minúscula, número e símbolo.', email_exists: 'Já existe uma conta com este email.', code_exists: 'Este código de parceiro já existe.', invalid_plate: 'Matrícula inválida: use letras e números (ex.: AA-00-AA).', already_driver: 'Esta conta já tem perfil de motorista.', is_partner: 'Este email pertence a um parceiro. Use outro email.', invalid_email: 'Email inválido.', 'name required': 'Escreva o nome completo (3+ letras).', 'Invalid login credentials': 'Email ou palavra-passe incorretos.' };
 const tr = e => { const m = (e && (e.message || e)) + ''; for (const k in ERR) if (m.includes(k)) return ERR[k]; return /fetch|Network/i.test(m) ? 'Sem ligação à internet.' : m; };
 
 let who = null, user = null, active = 0, TABS = [], data = {}, refreshT = null, wantRole = 'manager', tickN = 0;
@@ -1060,6 +1061,46 @@ function glideMarker(id, lat, lng){
   if (lsel === id) lmap.easeTo({ center: [+lng, +lat], duration: 800 });
 }
 let mFilter = 'all', mQuery = '';
+/* ===== criar perfil de motorista pelo Manager ===== */
+const DLANGS = ['PT', 'EN', 'ES', 'FR', 'DE', 'IT'];
+function newDriver(){
+  openSheet(`<p class="h2">Novo motorista</p><p class="small muted" style="margin-top:6px;line-height:1.5">Cria a conta e o perfil. Se o email já tiver conta BY TUK (por exemplo a sua), juntamos o perfil de motorista e a palavra-passe dessa conta fica igual.</p>
+    <form onsubmit="saveDriver(event)" style="display:grid;gap:12px;margin-top:16px" novalidate>
+      <label class="fl"><span class="label">Nome completo</span><input class="field" id="nd_name" autocomplete="off" placeholder="Nome e apelido"></label>
+      <div class="grid2"><label class="fl"><span class="label">Email de acesso</span><input class="field" id="nd_email" type="email" autocomplete="off" placeholder="nome@exemplo.pt"></label>
+        <label class="fl"><span class="label">Telemóvel</span><input class="field" id="nd_phone" type="tel" placeholder="+351 9XX XXX XXX"></label></div>
+      <div class="grid2"><label class="fl"><span class="label">Matrícula</span><input class="field" id="nd_plate" placeholder="AA-00-AA" maxlength="10" style="text-transform:uppercase"></label>
+        <label class="fl"><span class="label">Veículo</span><select class="field" id="nd_veh"><option>Tuk Tuk elétrico</option><option>Tuk Tuk elétrico XL (6 lug.)</option></select></label></div>
+      <div><span class="label">Idiomas</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px" id="nd_langs">${DLANGS.map(l => `<label class="lchip"><input type="checkbox" value="${l}" ${l === 'PT' ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
+      <label class="fl"><span class="label">Palavra-passe inicial</span><div class="row" style="gap:8px"><input class="field" id="nd_pw" type="text" autocomplete="off"><button type="button" class="btn btn-line btn-sm" style="height:50px" onclick="$('nd_pw').value=genPw()">Gerar</button></div>
+        <span class="xs muted" style="display:block;margin-top:5px">8+ caracteres com maiúscula, minúscula, número e símbolo. Não é usada se o email já tiver conta.</span></label>
+      <label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" id="nd_ok" checked style="width:20px;height:20px"><span class="small"><b>Aprovar já</b> · pode receber pedidos assim que entrar</span></label>
+      <p class="err" id="ndErr"></p>
+      <button class="btn btn-ink btn-block" id="ndBtn">Criar motorista</button>
+      <button type="button" class="btn btn-ghost btn-block" onclick="closeSheet()">Cancelar</button></form>`);
+  $('nd_pw').value = genPw();
+}
+async function saveDriver(e){
+  e.preventDefault();
+  const v = id => $(id).value.trim(), err = m => { $('ndErr').textContent = m; $('ndErr').classList.add('show'); };
+  const name = v('nd_name'), email = v('nd_email').toLowerCase(), phone = v('nd_phone'), plate = v('nd_plate'), veh = $('nd_veh').value, pw = v('nd_pw'), ok = $('nd_ok').checked;
+  const langs = [...document.querySelectorAll('#nd_langs input:checked')].map(i => i.value);
+  $('ndErr').classList.remove('show');
+  if (name.length < 3) return err('Escreva o nome completo.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Escreva um email válido.');
+  const pc = plate.replace(/[^A-Za-z0-9]/g, '');
+  if (pc.length < 4 || !/[A-Za-z]/.test(pc) || !/\d/.test(pc)) return err('Matrícula inválida: use letras e números (ex.: AA-00-AA).');
+  if (!langs.length) return err('Escolha pelo menos um idioma.');
+  const b = $('ndBtn'); b.disabled = true; b.classList.add('busy');
+  const { data: r, error } = await sb.rpc('mgr_create_driver', { p_email: email, p_password: pw, p_name: name, p_phone: phone, p_plate: plate, p_vehicle: veh, p_langs: langs, p_approved: ok });
+  b.disabled = false; b.classList.remove('busy');
+  if (error) return err(tr(error));
+  const linked = r && r.status === 'linked';
+  if (!linked) { try { await navigator.clipboard.writeText(`BY TUK Driver\nApp: https://app-motorista-green.vercel.app\nEmail: ${email}\nPalavra-passe: ${pw}`); } catch (x) {} }
+  closeSheet();
+  toast(linked ? `Perfil de motorista juntado à conta ${email}${ok ? ' e aprovado' : ''}.` : `Motorista criado${ok ? ' e aprovado' : ''}. Dados de acesso copiados.`);
+  mFilter = ok ? 'all' : 'pending'; refreshAll();
+}
 function mDrivers(){
   const all = data.d || [], q = mQuery.toLowerCase();
   const counts = { all: all.filter(d => !d.removed).length, pending: all.filter(d => !d.approved && !d.removed).length, online: all.filter(d => d.online && !d.removed).length, removed: all.filter(d => d.removed).length };
@@ -1067,6 +1108,8 @@ function mDrivers(){
     && (!q || [d.name, d.email, d.phone, d.plate].join(' ').toLowerCase().includes(q)));
   const keep = document.activeElement && document.activeElement.id === 'dq';
   $('p_drivers').innerHTML = `
+    <div class="row between" style="gap:10px;margin-bottom:12px"><div style="min-width:0"><p class="h3">Motoristas</p><p class="xs muted">Crie perfis e aprove inscrições.</p></div>
+      <button class="btn btn-ink btn-sm" onclick="newDriver()">${sfi('plus','sf-in')}Novo motorista</button></div>
     <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input class="field" id="dq" placeholder="Procurar nome, email, telefone ou matrícula" value="${esc(mQuery)}" oninput="mQuery=this.value;mDrivers()"></div>
     <div class="subtabs">${[['all', 'Todos'], ['pending', 'Por aprovar'], ['online', 'Online'], ['removed', 'Removidos']].map(([k, n]) => `<button class="${mFilter === k ? 'on' : ''}" onclick="mFilter='${k}';mDrivers()">${n} <i>${counts[k]}</i></button>`).join('')}</div>
     ${list.length ? list.map(dCard).join('') : `<div class="card empty">${mFilter === 'pending' ? 'Sem inscrições por aprovar.' : 'Nenhum motorista encontrado.'}</div>`}`;
@@ -1120,7 +1163,7 @@ function pwSheet(id){
       <button class="btn btn-ink btn-block" id="npwBtn">Guardar nova palavra-passe</button>
       <button type="button" class="btn btn-ghost btn-block" onclick="closeSheet()">Cancelar</button></form>`);
 }
-const genPw = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(10)); r.forEach(x => s += a[x % a.length]); return s; };
+const genPw = () => { const U = 'ABCDEFGHJKMNPQRSTUVWXYZ', L = 'abcdefghjkmnpqrstuvwxyz', D = '23456789', Y = '#!?@%+=', A = U + L + D + Y, r = crypto.getRandomValues(new Uint32Array(12)); const c = [U[r[0] % U.length], L[r[1] % L.length], D[r[2] % D.length], Y[r[3] % Y.length]]; for (let k = 4; k < 12; k++) c.push(A[r[k] % A.length]); for (let k = c.length - 1; k > 0; k--) { const q = crypto.getRandomValues(new Uint32Array(1))[0] % (k + 1); [c[k], c[q]] = [c[q], c[k]]; } return c.join(''); };
 async function setPw(e, id){
   e.preventDefault(); const pw = $('npw').value.trim();
   if (pw.length < 8) { $('npwErr').textContent = 'Mínimo 8 caracteres.'; $('npwErr').classList.add('show'); return; }
