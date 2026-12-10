@@ -583,7 +583,10 @@ async function forgotPw(){
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { e.textContent = 'Escreva primeiro o seu email acima e toque outra vez em "Esqueci-me da palavra-passe".'; e.classList.add('show'); $('lEmail').focus(); return; }
   if (Date.now() < fgUntil) { e.textContent = 'Já enviámos o link. Aguarde um minuto antes de pedir outro.'; e.classList.add('show'); return; }
   const b = $('lForgot'); b.disabled = true;
-  try { await sb.auth.resetPasswordForEmail(em, { redirectTo: MGR_RESET_URL }); } catch (x) {}
+  try {
+    const r = await fetch(SUPABASE_URL + '/functions/v1/auth-mail', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ email: em, app: 'manager' }) });
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); b.disabled = false; e.textContent = j.message || 'Já pediu vários links na última hora. Tente mais tarde.'; e.classList.add('show'); return; }
+  } catch (x) { b.disabled = false; e.textContent = 'Sem ligação à internet. Tente de novo.'; e.classList.add('show'); return; }
   fgUntil = Date.now() + 60000; setTimeout(() => { b.disabled = false; }, 60000);
   e.textContent = 'Se existir uma conta com este email, enviámos um link para definir uma nova palavra-passe. Veja também o Spam.'; e.classList.add('show', 'ok');
 }
@@ -603,17 +606,23 @@ function openResetPw(expired){
 async function saveNewPw(ev){
   ev.preventDefault();
   const a = $('rsPw').value, b = $('rsPw2').value, e = $('rsErr'); e.classList.remove('show');
-  if (a.length < 8) { e.textContent = 'Use pelo menos 8 caracteres.'; e.classList.add('show'); return; }
-  if (pwScore(a) < 2) { e.textContent = 'Palavra-passe demasiado fraca. Junte maiúsculas, números ou símbolos.'; e.classList.add('show'); return; }
+  const rr = !a || a.length < 8 ? 'Use pelo menos 8 caracteres.' : !/[a-z]/.test(a) || !/[A-Z]/.test(a) ? 'Use letras minúsculas e maiúsculas.' : !/\d/.test(a) ? 'Junte pelo menos um número.' : !/[^A-Za-z0-9]/.test(a) ? 'Junte pelo menos um símbolo (ex.: ! ? # @).' : '';
+  if (rr) { e.textContent = rr; e.classList.add('show'); return; }
   if (a !== b) { e.textContent = 'As duas palavras-passe não são iguais.'; e.classList.add('show'); return; }
   const btn = $('rsBtn'); btn.disabled = true;
   const { error } = await sb.auth.updateUser({ password: a });
   btn.disabled = false;
-  if (error) { e.textContent = /same|different/i.test(error.message || '') ? 'Escolha uma palavra-passe diferente da anterior.' : 'Não foi possível guardar. Peça um link novo.'; e.classList.add('show'); return; }
+  if (error) { e.textContent = /same|different/i.test(error.message || '') ? 'Escolha uma palavra-passe diferente da anterior.' : /should contain/i.test(error.message || '') ? 'Precisa de minúsculas, maiúsculas, um número e um símbolo.' : 'Não foi possível guardar. Peça um link novo.'; e.classList.add('show'); return; }
   RECOV = false; try { history.replaceState(null, '', location.pathname); } catch (x) {}
   closeSheet(); toast('Palavra-passe guardada.');
   const { data: s } = await sb.auth.getSession(); if (s && s.session) { user = s.session.user; await enter(); }
 }
+(async () => {
+  const rt = new URLSearchParams(location.search).get('rt'); if (!rt) return;
+  RECOV = true; try { history.replaceState(null, '', location.pathname + '?reset=1'); } catch (x) {}
+  const { error } = await sb.auth.verifyOtp({ token_hash: rt, type: 'recovery' });
+  if (error) { RECOV = false; const go = () => { showAuth(); openResetPw(true); }; document.readyState === 'complete' ? go() : addEventListener('load', go); }
+})();
 if (/error_code=otp_expired|error=access_denied/.test(location.hash)) { RECOV = false; addEventListener('load', () => { showAuth(); openResetPw(true); try { history.replaceState(null, '', location.pathname); } catch (x) {} }); }
 
 async function logout(){ clearInterval(refreshT); await sb.auth.signOut(); }
@@ -811,6 +820,22 @@ function noticesHTML(list){ return (list || []).map(a => `<div class="notice"><s
 
 /* ----- MANAGER ----- */
 let range = 7;
+/* ===== relatório diário em PDF (função daily-report no servidor) ===== */
+function lisbonToday(){ return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date()); }
+let repDay = lisbonToday();
+async function dlReport(){
+  const b = $('repBtn'); if (b) b.disabled = true;
+  try {
+    const { data: s } = await sb.auth.getSession(); const tok = s && s.session && s.session.access_token;
+    if (!tok) throw new Error('Sessão expirada. Entre de novo.');
+    const r = await fetch(SUPABASE_URL + '/functions/v1/daily-report?date=' + encodeURIComponent(repDay), { headers: { Authorization: 'Bearer ' + tok, apikey: SUPABASE_KEY } });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error === 'forbidden' ? 'Só gestores podem descarregar o relatório.' : 'Não foi possível gerar o relatório. Tente de novo.'); }
+    const blob = await r.blob(), name = 'BYTUK-receita-' + repDay + '.pdf', file = new File([blob], name, { type: 'application/pdf' });
+    if (window.__NATIVE__ && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Relatório BY TUK ' + repDay }); }
+    else { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+  } catch (e) { if (e && e.name === 'AbortError') return; toast(e.message || 'Erro ao descarregar.', true); }
+  finally { const b2 = $('repBtn'); if (b2) b2.disabled = false; }
+}
 function mHome(){
   const o = data.o || {}, ins = data.ins || {}, gross = +o.gross || 0, comm = gross * COMMISSION;
   const d30 = ins.days30 || (o.days || []).map(x => ({ d: x.d, v: x.v, n: 0 })), rows = d30.slice(-range);
@@ -836,6 +861,11 @@ function mHome(){
         <p class="num" style="font:700 26px var(--display);color:var(--ink);margin-top:4px">${eur(cur)} ${delta === null ? '' : `<span class="delta ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}%</span>`}</p></div>
         <div class="seg2"><button class="${range === 7 ? 'on' : ''}" onclick="range=7;mHome()">7 dias</button><button class="${range === 30 ? 'on' : ''}" onclick="range=30;mHome()">30 dias</button></div></div>
       ${areaChart('rev', rows, range === 7 ? wkLbl : dayLbl, r => `${dayLbl(r)} · ${eur(r.v)}${r.n ? ' · ' + r.n + ' reservas' : ''}`)}</div>
+    <div class="card rep-card" style="margin-top:10px"><div class="row between" style="gap:12px;flex-wrap:wrap">
+      <div style="min-width:0"><span class="label">Relatório diário de receita (PDF)</span>
+        <p class="xs muted" style="margin-top:4px;line-height:1.45">Enviado por email aos gestores todos os dias às 23:50. Escolha um dia para o descarregar agora.</p></div>
+      <div class="row" style="gap:8px"><input class="field" type="date" id="repDay" value="${repDay}" max="${lisbonToday()}" onchange="repDay=this.value" style="height:42px;width:auto;padding:0 12px">
+        <button class="btn btn-ink btn-sm" id="repBtn" onclick="dlReport()">${sfi('download','sf-in')}Descarregar PDF</button></div></div></div>
     <div class="g2">
       <div class="card"><span class="label">Reservas por estado</span>${donut([{ n: bs.done || 0, label: 'Concluídas', color: '#0B0C0E' }, { n: act, label: 'Em curso', color: '#7CC400' }, { n: bs.pending || 0, label: 'À procura', color: '#F59E0B' }, { n: bs.cancelled || 0, label: 'Canceladas', color: '#D9DDD6' }], totB, 'RESERVAS')}</div>
       <div class="card"><span class="label">De onde vêm as reservas</span>
