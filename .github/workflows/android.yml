@@ -2,6 +2,7 @@ name: Construir APK do BY TUK Manager
 on:
   push:
     branches: [main]
+    paths-ignore: ['driver/**', '.github/workflows/android-driver.yml']
   workflow_dispatch:
 permissions:
   contents: write

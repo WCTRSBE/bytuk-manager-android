@@ -1,0 +1,8 @@
+{
+  "appId": "pt.bytuk.driver",
+  "appName": "BY TUK Driver",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "backgroundColor": "#1B342C" },
+  "plugins": { "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#1B342C", "showSpinner": false, "androidScaleType": "CENTER_CROP" } },
+  "server": { "androidScheme": "https" }
+}
